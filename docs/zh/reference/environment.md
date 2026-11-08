@@ -2,8 +2,8 @@
 
 下列环境于 2026-08-31（Asia/Shanghai）完成测试。使用其他软件或驱动版本时，请先运行对应章节的短测试。
 
-[10 月源码对齐](./upstream-alignment)在本地用 Python 3.12.14、MuJoCo 3.10.0 和
-ONNX Runtime 1.24.4 检查，尚未重跑下方 Linux/Isaac/ROS 运行时矩阵；旧记录保留原始输入。
+10 月更新后的源码已在 Python 3.12.14、MuJoCo 3.10.0 和 ONNX Runtime 1.24.4 下完成本地检查，
+Linux 上的 Isaac 和 ROS 测试尚未重跑。详细版本见[模型与源码版本](./upstream-alignment)。
 
 ## 主机与软件
 
@@ -18,15 +18,16 @@ ONNX Runtime 1.24.4 检查，尚未重跑下方 Linux/Isaac/ROS 运行时矩阵�
 
 ## Python 环境
 
-主机交互 `PATH` 中用户 Python 3.11 位于 Ubuntu Python 3.12 之前。ROS 验证包装脚本会把 `/usr/bin` 放在前面并显式调用 `/usr/bin/python3`，避免把无关用户环境误判成 ROS 故障。
+ROS 检查脚本使用 `/usr/bin/python3`，并把 `/usr/bin` 放在 `PATH` 最前面，确保加载 Ubuntu 的 Python 3.12。
+如果电脑上还装了其他 Python，运行 ROS 命令前请确认没有激活不兼容的虚拟环境。
 
-Isaac 使用的 ONNX Runtime 安装在 `work/isaac_python_pkgs`。项目把外部 Isaac Lab checkout 当作只读运行时。
+Isaac 使用的 ONNX Runtime 安装在项目的 `work/isaac_python_pkgs/`；依赖安装脚本保持 Isaac Lab 原目录不变。
 
 ## 显示与 GPU
 
 RViz 在 Xorg 桌面和 OpenGL 4.6 下验证。主机通过 `/usr/share/.../nvidia_icd.json` 与 `/etc/.../nvidia_icd.json` 重复暴露同一 GPU，原始 Isaac Kit 运行复现了 `ERROR_DEVICE_LOST`。选择单一 ICD 并关闭多 GPU 渲染后，60 秒仿真正常退出。
 
-包装脚本不会删除或修改系统驱动文件。更换 GPU、驱动、Wayland/Xorg 或 Isaac 版本后，需要重新检查窗口启动和短回放。
+这个设置只对项目启动的 Isaac 进程生效。更换 GPU、驱动、Wayland/Xorg 或 Isaac 版本后，需要重新检查窗口启动和短回放。
 
 ## 连续翻滚案例补充
 

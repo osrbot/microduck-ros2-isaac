@@ -21,7 +21,7 @@
 
 <div class="md-command-steps">
   <strong>先把三个窗口摆好，再放鸭</strong>
-  <p>按 <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>T</kbd> 打开终端 A，再按两次 <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>N</kbd> 得到 B、C。三个窗口都用 <code>cd /你的路径/microduck-ros2-isaac</code> 进入仓库根目录。A、B、C 只是窗口标签，不是三台电脑。</p>
+  <p>按 <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>T</kbd> 打开终端 A，再按两次 <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>N</kbd> 得到 B、C。三个窗口都用 <code>cd /你的路径/microduck-ros2-isaac</code> 进入仓库根目录。把命令窗口放左侧，Isaac 和 RViz 放右侧，方便对照观察。</p>
 </div>
 
 ::: tip 屏幕放不下三个窗口？
@@ -159,7 +159,7 @@ ros2 topic pub -r 10 --times 35 /cmd_vel geometry_msgs/msg/Twist \
   "{linear: {x: 0.0, y: 0.0, z: 0.0}, angular: {x: 0.0, y: 0.0, z: 0.75}}"
 ```
 
-转完也发送一次上面的零速度命令。这个习惯很朴素，但对仿真和真机都很友好。
+转完再发送一次上面的零速度命令，让鸭子停下。
 
 ## 5. 发送动作、头部和重置命令
 
@@ -178,8 +178,7 @@ ros2 topic pub --once /microduck/behavior std_msgs/msg/String \
 | `sitstand` | 坐下；再发一次会起身 |
 | `roulade` | 向前滚一圈 |
 
-踢球动作只有约半秒，前滚约一秒。一个动作还没做完时，不要马上塞进另一个绝活；运行器会拒绝硬切，
-请等待动作结束后再发送下一条。
+踢球约半秒，前滚约一秒。等当前动作结束后再发送下一条；动作执行期间，新绝活命令会被拒绝。
 
 <div class="md-result-label">真实运行截图 · sitstand 命令</div>
 
@@ -269,16 +268,15 @@ data: '{"policy":"standing","upright":true,"tilt_rad":0.0026}'
 
 ## 8. 运行无界面通信检查
 
-想快速确认 ROS → Isaac → ROS 整条链路，而不是手工开三个终端：
+先按下一节的方法关闭手动启动的程序，再在仓库根目录运行自动检查：
 
 ```bash
 ./scripts/validate_ros_isaac_e2e.sh
 ```
 
-这条自检会自己启动和关闭 headless 进程。等待它回到提示符再看结论；中途按
-<kbd>Ctrl</kbd>+<kbd>C</kbd> 只能说明你中断了测试，不能算通过。
+脚本会自行启动并关闭无界面仿真。等它结束后，查看终端结论和生成的 JSON 报告。
 
-脚本会启动真实的 headless Isaac 游乐场，从 ROS 2 发送 `kick_left`，再等 JointState、策略状态、upright
+脚本会启动无界面的 Isaac 游乐场，从 ROS 2 发送 `kick_left`，再等 JointState、策略状态、upright
 和 TF 回来。通过时应满足：
 
 - 收到持续更新的 14 关节 JointState；

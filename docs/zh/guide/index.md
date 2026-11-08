@@ -12,11 +12,9 @@ Isaac Sim。按你选择的路线安装所需软件即可。
 
 ## 先看电脑能跑哪条路线
 
-| 路线 | 需要准备 | 暂时不需要 |
-| --- | --- | --- |
-| ROS 2 和 RViz | Ubuntu 24.04、ROS 2 Jazzy | NVIDIA 显卡、Isaac Sim |
-| Isaac Sim | Ubuntu 24.04、NVIDIA 显卡、Isaac Sim | 真机 |
-| Isaac Lab 策略和训练 | Isaac Sim、Isaac Lab | 实体 MicroDuck、sim2real 配方 |
+- **看模型、动关节：**准备 Ubuntu 24.04 和 ROS 2 Jazzy。
+- **运行物理仿真：**准备 Ubuntu 24.04、NVIDIA 显卡和 Isaac Sim。
+- **回放策略、训练动作：**再安装 Isaac Lab。
 
 完整测试过的 Isaac 组合是 **Isaac Sim 6.0.1 standalone + Isaac Lab 3.0.0 beta 2**。
 使用其他版本前，请先对照[完整环境要求与检查](./installation)。

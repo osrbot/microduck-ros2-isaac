@@ -1,13 +1,13 @@
 # 模型与源码版本
 
-源码锁定、官方策略下载器和 ROS 描述已更新，本地 MuJoCo 与结构检查通过。
-**新版 Isaac 转换及 ROS/RViz 运行时尚未复测。** 仓库自带的 Isaac USD、原生训练模型和历史结果
-继续单独保留。
-
-起身与转向的训练方法见[第 16 章](../guide/velstand-v8)，下载模型并继续训练见[第 17 章](../guide/training-checkpoints)。
-这两章分别列出所需文件，入门操作按各章命令执行即可。
+这页用来核对教程使用的源码和模型。首次安装按[环境准备](../guide/installation)操作；
+准备训练时，先完成[第 16 章](../guide/velstand-v8)的下载、训练和回放，再做[第 17 章](../guide/training-checkpoints)的调参练习。
 
 ## 1. 现在选的是哪个版本？ {#versions}
+
+默认下载命令如下。需要核对某个文件的来源时，再展开版本表。
+
+::: details 查看源码、模型版本和存放位置
 
 | 输入 | 不可变版本 | 位置 |
 | --- | --- | --- |
@@ -21,13 +21,30 @@
 不一致的已有策略时会停止；先保留自己的修改，不要为了通过检查而删除它们。
 已有的 `reference/microduck/` 历史快照不动。
 
+:::
+
 ```bash
 ./scripts/fetch_upstream.sh
 ```
 
 下载脚本使用 Python 3.11+，获取默认策略集的 10 个 ONNX、清单和模型卡，以及游乐场使用的历史坐起权重，
-共 13 个文件均检查哈希。runtime checkout 只是源码参考，
-这一步**不会**安装实体机器人 daemon、刷固件或升级 Isaac Lab。
+共 13 个文件均检查哈希。runtime 源码放在参考目录，供需要时查阅。
+
+### 11 月更新后的模型选择
+
+继续使用表中的默认模型即可。2026 年 11 月 6 日，官方因后续实验模型在真机上表现较差，
+[恢复了之前的行走权重](https://github.com/pollen-robotics/microduck/commit/b3901367f96b0d8d5db8dc3f146c6616627179eb)。
+11 月 9 日核对文件哈希后，确认最新官方策略集的 10 个 ONNX 和 `manifest.json` 都与本教程默认下载的文件相同，
+无需重新下载或替换这些模型。
+
+想自己训练，从[第 16 章的环境准备](../guide/velstand-v8#sources)开始，按顺序下载训练文件。
+Isaac 游乐场使用的坐起模型仍按上表单独下载。
+
+::: details 本次核对的官方策略集
+官方策略集提交为 [`283771bcb369`](https://huggingface.co/pollen-robotics/microduck-policies/commit/283771bcb3690a0a94a288c108365d9b630d21e4)。
+其中 `velstand.onnx` 的 SHA-256 为 `ce894d30b3343036d499bfac1102bdaa58d59a21c1b58401ecb70fb6a2f63e0a`，
+与 `upstream.lock` 中的默认文件一致。
+:::
 
 ## 2. 先从 ROS 描述开始 {#ros-description}
 
@@ -45,7 +62,7 @@ python3 scripts/validate_ros_mjcf_pose_parity.py
 新版上游中同名的 `robot_allcollisions.xml` 已是全碰撞几何模型，不能按文件名直接互换。
 两者仍是 14 动作模型；下载新版 runtime 不会自动给本项目 ROS/ONNX 接口增加可控嘴部关节。
 
-## 3. 不开 Isaac，也能先检查策略 {#policy-probe}
+## 3. 用 MuJoCo 检查模型 {#policy-probe}
 
 隔离环境使用 Python 3.12、MuJoCo 3.10.0、ONNX Runtime 1.24.4、NumPy 2.4.1。
 `setup_mujoco_env.sh` 优先用 `uv`，未安装时改用本地 `python3.12 -m venv` 与 pip，不替换系统 Python。
@@ -60,8 +77,11 @@ work/mujoco_env/bin/python scripts/run_mujoco_baseline.py \
   --output artifacts/upstream-alignment/20261010/velstand_groundcontact_probe.json
 ```
 
-最后一条是在简化接地模型中的**平地兼容性探测**，覆盖加载、数值稳定性和平地姿态。起身和转向训练还需要 Rough + Backlash 环境。上游说明了站立 roll/pitch 控制，同时仍列出身体高度
-和低速转向限制，见 [VelStand 说明](https://github.com/pollen-robotics/microduck_rl/blob/ceca01706143d729305baa94cbd8ab990979e325/docs/velstand_policy.md)。
+最后一条命令会在平地场景运行 10 秒，并保存报告。先检查模型能否加载、数值是否正常、结束时有没有站住。
+完整的起身和转向练习按第 16 章操作。
+
+训练后的模型回放按[第 16 章](../guide/velstand-v8#evaluation)操作。
+按键没有反应或模型不动时，先看[MuJoCo 排错步骤](../troubleshooting#mujoco-not-walking)。
 
 ## 4. Isaac 教程里哪些变了？ {#isaac-path}
 
@@ -84,8 +104,7 @@ export ISAACLAB_DIR=/path/to/IsaacLab
   --output artifacts/isaac/groundcontact/stand.json
 ```
 
-候选模型通过站立和行走检查后，维护者才单独试用新版坐起。这是**尚未验收的试验命令**，
-不是新手的默认启动命令：
+下面的坐起测试供维护者使用，尚未完成运行验证。先确认新转换模型的站立和行走正常，再运行：
 
 ```bash
 ./scripts/run_isaac_playground.sh \
@@ -95,7 +114,7 @@ export ISAACLAB_DIR=/path/to/IsaacLab
 ```
 
 转换器生成独立的 `robot_groundcontact/` 候选目录；目录已存在时拒绝覆盖，也不会替换历史 USD。
-完成转换和结构检查，还不能自动将候选提升为原生训练模型，也不代表新版坐起及动作衔接已经验证。
+新生成的 USD 需要完成站立和行走测试后才能用于后续训练。坐起和动作切换也要单独检查。
 
 ## 5. 2026-10-10 的检查记录 {#evidence}
 
@@ -112,6 +131,6 @@ export ISAACLAB_DIR=/path/to/IsaacLab
 | 历史 USD | 结构检查仍通过，文件内容未改动 |
 | 新版 USD / PhysX 回放 / ROS GUI | 本轮未运行 |
 
-报告在 `artifacts/upstream-alignment/20261010/`。这些确定性的短探测不是鲁棒性评分，也不是速度
-跟踪已达标的证明。[旧测试记录](./results)保留自己的日期和源版本。
+报告在 `artifacts/upstream-alignment/20261010/`。以上测试只覆盖固定起点的短回放；
+长期行走、速度误差和抗扰表现还需要另外测试。更早的结果见[测试记录](./results)。
 网格与 XML/代码的许可划分见[许可说明](../project/licensing)。

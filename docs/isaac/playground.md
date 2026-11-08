@@ -80,14 +80,12 @@ Missing optional ONNX files are reported as `Skipped`; available skills still
 load. A new trick is ignored while another timed skill is mid-motion so the
 duck cannot switch from half a roll directly into a kick.
 
-The defaults retain the historical demo's control settings: walking uses a `0.9` action
-scale, the other skills use `1.0`, and head/leg targets use `0.5` / `0.7`
-low-pass coefficients. They can be overridden from the CLI, but the defaults
-are the useful demo baseline.
+Walking uses a `0.9` action scale by default, the other skills use `1.0`, and head/leg targets use `0.5` / `0.7`
+low-pass coefficients. After changing these CLI settings, test walking, stopping, and individual skills again.
 
 <div class="md-checkpoint">
   <strong>The controls work!</strong>
-  <p>Velocity returns to standing when keys are released, at least two skills finish, and <kbd>Backspace</kbd> resets both robot and ball. Rejecting a new skill while another is busy is a safety feature.</p>
+  <p>Velocity returns to standing when keys are released, at least two skills finish, and <kbd>Backspace</kbd> resets both robot and ball. Wait for each skill to finish before trying the next.</p>
 </div>
 
 <div class="md-result-label">REAL RUN · WALK, TURN, AND SIT</div>
@@ -129,18 +127,18 @@ test -s artifacts/isaac/playground_session.json \
 `Playground report: OK` confirms that the five-second run wrote a non-empty
 report.
 
+## Where do these policies come from?
+
 The policies come from Pollen Robotics and were trained by
 [microduck_rl](https://github.com/pollen-robotics/microduck_rl) in MuJoCo/mjlab.
 This page runs those policies interactively in Isaac Sim. To train your own policy, continue to [chapter 10](./training).
 
 
 ::: details Model and policy sources
-Default action weights still match the historical demo: walking, standing and
-one-shot actions come from `reference/policies/v7/`, while sitting uses
-`reference/policies/isaac-legacy/alpha_sitstand.onnx`. The downloader prepares both.
-The historical USD and controller settings remain unchanged. Updated sitting
-and VelStand policies are separate experiments, not part of this default route.
-See [alignment status](../reference/upstream-alignment).
+Walking, standing, and one-shot actions use models in `reference/policies/v7/`.
+Sitting uses `reference/policies/isaac-legacy/alpha_sitstand.onnx`. The download
+script prepares both locations. See [model and source versions](../reference/upstream-alignment)
+for the revisions.
 :::
 
 <div class="md-page-complete">

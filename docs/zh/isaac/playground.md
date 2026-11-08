@@ -64,22 +64,22 @@ walking 自动切回 standing。
 | <kbd>G</kbd> | 低头碰地，再回到站立 |
 | <kbd>K</kbd> / <kbd>M</kbd> | 左脚 / 右脚踢球 |
 | <kbd>R</kbd> | 向前滚一圈 |
-| <kbd>W</kbd>/<kbd>S</kbd> | 调 neck pitch |
-| <kbd>A</kbd>/<kbd>D</kbd> | 调 head pitch |
-| <kbd>Q</kbd>/<kbd>E</kbd> | 调 head yaw |
-| <kbd>C</kbd>/<kbd>V</kbd> | 调 head roll |
+| <kbd>W</kbd>/<kbd>S</kbd> | 脖子前后俯仰 |
+| <kbd>A</kbd>/<kbd>D</kbd> | 头部前后俯仰 |
+| <kbd>Q</kbd>/<kbd>E</kbd> | 头部左右转动 |
+| <kbd>C</kbd>/<kbd>V</kbd> | 头部左右侧倾 |
 | <kbd>H</kbd> | 头部命令回中 |
 | <kbd>Backspace</kbd> | 机器人和球回到初始位置 |
 
 某个动作的 ONNX 文件不存在时，启动日志会明确写出 `Skipped`，其他可用动作仍能玩。动作正在执行时
 再次按别的绝活键不会硬切策略，请等待当前动作结束后再触发下一个。
 
-游乐场保留历史演示的控制参数：walking 的 action scale 是 `0.9`，其他策略是
+游乐场默认 walking 的动作缩放为 `0.9`，其他策略是
 `1.0`；头部和腿部分别用 `0.5` / `0.7` 的低通系数。如需修改，用命令行参数覆盖，每次调整后分别测试行走、停止和单次动作。
 
 <div class="md-checkpoint">
   <strong>检查控制结果</strong>
-  <p>速度键松开后能停回 standing；至少两个绝活动作能完整执行；<kbd>Backspace</kbd> 能把机器人和球送回起点。动作忙时拒绝硬切属于保护，不是按键失灵。</p>
+  <p>速度键松开后能停回 standing；至少两个绝活动作能完整执行；<kbd>Backspace</kbd> 能把机器人和球送回起点。每个动作完成后，再试下一个。</p>
 </div>
 
 <div class="md-result-label">真实动作截图 · 走鸭、转鸭、坐鸭</div>
@@ -128,10 +128,9 @@ Isaac Sim 中交互回放。自己训练策略的步骤见[第 10 章](./trainin
 
 
 ::: details 模型与策略来源
-游乐场的默认动作权重保持与历史演示一致：行走、站立和单次动作从 `reference/policies/v7/` 下载，
-坐起单独读取 `reference/policies/isaac-legacy/alpha_sitstand.onnx`。下载脚本会一并准备好，无需手动切换。
-历史 USD 和控制器参数保留；新版坐起和 VelStand 仅供单独试验，不进入本页默认流程。
-详见[对齐状态](../reference/upstream-alignment)。
+行走、站立和单次动作使用 `reference/policies/v7/` 中的模型；坐起使用
+`reference/policies/isaac-legacy/alpha_sitstand.onnx`。下载脚本会准备好这两处文件。
+各模型的版本见[模型与源码版本](../reference/upstream-alignment)。
 :::
 
 <div class="md-page-complete">

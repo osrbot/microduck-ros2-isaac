@@ -4,39 +4,22 @@ Check model files, simulation, training, and ROS communication in turn, saving
 a separate report for each. Prepare the [Linux, ROS, and Isaac environment](./environment)
 before running the full suite.
 
-The table below describes the historical matrix. The [October alignment](./upstream-alignment)
-has separate local-only evidence; new-source Isaac and ROS runtime checks are pending.
-
-| Level | What is checked | Status in recorded matrix |
-| --- | --- | --- |
-| Source identity | Immutable upstream revisions | Passed |
-| MJCF structure | Bodies, joints, sensors, actuators, policy shapes | Passed |
-| MuJoCo runtime | Released standing and walking policies | Passed |
-| USD structure | Units, bodies, joints, mass, collisions | Passed |
-| Isaac runtime | 61-to-14 adapter and ONNX execution | Passed |
-| Skill playground | Policy loading, switching, and finite playback | Passed |
-| Short training run | Task registration, parallel envs, PPO update, checkpoint | Passed |
-| Cross-engine short playback | Finite/upright runs with matching command and timing | Passed |
-| ROS package/runtime | Generation, pose parity, build, launch, JointState, TF | Passed |
-| ROS-to-Isaac bridge | Limits plus live ROS → Isaac → ROS policy/state round trip | Passed |
-| GUI interaction/stability | RViz input and bounded Isaac Kit run | Passed on one host |
-| Final production demo | Human visual approval and capture rehearsal | Not yet accepted |
-| Hardware | Real robot and fifteenth mouth actuator | Not tested |
-
 ## Run the headless suite
+
+Run from the repository root:
 
 ```bash
 ./scripts/validate_all.sh
 ```
 
-The thirteen stages check sources and environment, Python interfaces, MuJoCo
-baselines, USD conversion, Isaac single- and multi-policy playback, short
-training, cross-engine comparison, ROS packages, description runtime,
-the bridge protocol, and a live ROS-to-Isaac playground round trip.
-It starts a short training run and needs an available Linux GPU/ROS host.
-The converter now writes a separate ground-contact candidate and refuses to
-overwrite it; archive an existing candidate before a deliberate regeneration.
-Native training and the later ROS bridge stages still use the historical USD.
+The script checks source files, Python interfaces, MuJoCo playback, USD
+conversion, Isaac playback and short training, then ROS packages and
+ROS-to-Isaac communication. It starts a short training run and requires a
+Linux host with a working GPU and ROS installation.
+
+Conversion writes to a separate directory. If that directory already exists,
+archive the old result before rerunning. Training and ROS communication checks
+use the USD included in the repository.
 
 ## Numerical settings and interfaces
 
@@ -47,3 +30,27 @@ Native training and the later ROS bridge stages still use the historical USD.
 - The selected MJCF and ONNX models do not include the mouth actuator.
 
 See [recorded results](./results) for actual values and retained artifact names.
+
+## Recorded check results
+
+These results are from tests run in August and September 2026. Local checks
+for the October update are listed under [model and source versions](./upstream-alignment);
+Isaac and ROS tests have not been rerun for that update.
+
+| Check | What is checked |
+| --- | --- |
+| Source versions | Immutable upstream revisions |
+| MJCF structure | Bodies, joints, sensors, actuators, policy shapes |
+| MuJoCo runtime | Released standing and walking policies |
+| USD structure | Units, bodies, joints, mass, collisions |
+| Isaac runtime | 61-to-14 adapter and ONNX execution |
+| Skill playground | Policy loading, switching, and playback without NaN values |
+| Short training run | Task registration, parallel envs, PPO update, checkpoint |
+| Cross-engine short playback | No NaN or infinite values; upright with matching commands and duration |
+| ROS package/runtime | Generation, pose parity, build, launch, JointState, TF |
+| ROS-to-Isaac bridge | Limits plus live ROS → Isaac → ROS policy/state round trip |
+| GUI interaction/stability | RViz input and bounded Isaac Kit run |
+
+These checks passed at the time; GUI tests ran on one host.
+The demo's visual review and recording rehearsal were not completed then.
+The physical robot and mouth actuator have not been tested.

@@ -3,9 +3,9 @@
 The setup below was tested on 2026-08-31 (Asia/Shanghai). With other software
 or driver versions, start with the short test in the relevant chapter.
 
-The [October source alignment](./upstream-alignment) was checked locally with
-Python 3.12.14, MuJoCo 3.10.0 and ONNX Runtime 1.24.4. It has not repeated the
-Linux/Isaac/ROS runtime matrix below; those records retain their original inputs.
+The source updated in October passed local checks with Python 3.12.14,
+MuJoCo 3.10.0, and ONNX Runtime 1.24.4. Isaac and ROS tests on Linux have not
+been rerun for that update. See [model and source versions](./upstream-alignment) for details.
 
 ## Host
 
@@ -20,12 +20,12 @@ Linux/Isaac/ROS runtime matrix below; those records retain their original inputs
 
 ## Python environments
 
-The host had a user Python 3.11 ahead of Ubuntu's Python 3.12. ROS validation
-wrappers deliberately put `/usr/bin` first and invoke `/usr/bin/python3` so an
-unrelated user environment is not mistaken for a ROS failure.
+The ROS check scripts invoke `/usr/bin/python3` and put `/usr/bin` first in
+`PATH` to use Ubuntu's Python 3.12. If you have other Python installations,
+check that an incompatible virtual environment is not active before running ROS.
 
-The project installs ONNX Runtime for Isaac into `work/isaac_python_pkgs`. It
-treats the external Isaac Lab checkout as read-only.
+ONNX Runtime for Isaac is installed in the project's `work/isaac_python_pkgs/`.
+The dependency setup script leaves the Isaac Lab installation unchanged.
 
 ## Display and GPU notes
 
@@ -35,7 +35,7 @@ exposed the same GPU through both `/usr/share/vulkan/icd.d/nvidia_icd.json` and
 `ERROR_DEVICE_LOST`; selecting one ICD and disabling multi-GPU rendering allowed
 the 60-second simulation run to exit normally.
 
-The wrapper does not delete or modify system driver files. After changing
+This setting applies only to Isaac processes launched by the project. After changing
 a driver, GPU, Wayland/Xorg session, or Isaac release, repeat the window launch
 and short playback checks.
 

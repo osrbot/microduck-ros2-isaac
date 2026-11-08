@@ -3,7 +3,7 @@
 Original code and upstream model meshes use different licenses. Check the
 terms for each before using or redistributing them.
 
-## Original compatibility work
+## Original project code
 
 Scripts, ROS packaging, launch files, validators, and documentation written for
 this project are licensed under Apache-2.0. The root `LICENSE` applies to those

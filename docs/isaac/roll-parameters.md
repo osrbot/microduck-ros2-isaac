@@ -75,15 +75,19 @@ When changing the source ONNX, check names, layer sizes, normalization data, and
 
 ## 3. Timing, batch size, and starting height
 
-| Parameter | Value and source | How to interpret or adjust it |
-| --- | --- | --- |
-| Physics time step | `0.005 s`, inherited from the simulation baseline | 200 physics steps per second; recheck contacts and control behavior after changing it |
-| Control decimation | `4`, inherited | One action every 4 physics steps: `0.02 s / 50 Hz` |
-| Parallel environments | 64 for the smoke test; 1024 for the experiment | Fit within VRAM first; more environments also mean more data per update |
-| Rollout per environment | `32` steps, inherited from the rolling PPO configuration | 1024 × 32 = 32,768 transitions per update; 0.64 simulated seconds per environment |
-| Training episode | `12 s`, set for this full-roll task | At most 600 control steps; termination conditions can reset it earlier |
-| Evaluation length | `2500` steps, or 50 s | Longer replays reveal whether rolling continues; the PLAY episode limit is 60 s |
-| Checkpoint interval | `100` updates, adjusted for this experiment | Get candidates sooner, at the cost of more disk space |
+- **Physics time step: `0.005 s`, inherited from the simulation baseline.** 200 physics steps per second; recheck contacts and control behavior after changing it.
+
+- **Control decimation: `4`, inherited.** One action every 4 physics steps: `0.02 s / 50 Hz`.
+
+- **Parallel environments: 64 for the smoke test; 1024 for the experiment.** Fit within VRAM first; more environments also mean more data per update.
+
+- **Rollout per environment: `32` steps, inherited from the rolling PPO configuration.** 1024 × 32 = 32,768 transitions per update; 0.64 simulated seconds per environment.
+
+- **Training episode: `12 s`, set for this full-roll task.** At most 600 control steps; termination conditions can reset it earlier.
+
+- **Evaluation length: `2500` steps, or 50 s.** Longer replays reveal whether rolling continues; the PLAY episode limit is 60 s.
+
+- **Checkpoint interval: `100` updates, adjusted for this experiment.** Get candidates sooner, at the cost of more disk space.
 
 An iteration collects a rollout and performs learning updates. Environment steps, simulated time, and wall-clock time are different quantities.
 When resuming, `--max-iterations` specifies additional iterations. Checkpoint numbers are iteration labels; label 600 does not mean the entire experiment used only 600 updates.
@@ -100,7 +104,7 @@ Root height after reset = 0.005 m + 0.12 m = 0.125 m
 This corrects the coordinates for this model. With another model, check the authored transform, root position, foot contact, and `initial_root_height_m` instead of reusing this height blindly.
 Training starts with pitch in `±0.05 rad`, joint-position scaling in `0.995–1.005`, and zero initial velocities.
 
-## 4. Define what forward progress means
+## 4. Calculate the forward-roll reward
 
 For each environment, compute pitch phase from the gravity vector `g` expressed in the body frame:
 
@@ -134,51 +138,57 @@ Full-turn reward = 6 × new full turns this step
 Without hitting the rate cap, one full turn of new progress earns about 8 accumulated reward units, plus 6 for completing the turn.
 The empirical cap of 6 rad/s prevents sudden large angle changes from earning excessive progress reward. It does not cap physical angular velocity.
 
-Weights 8 and 6 provide ongoing guidance and a completion bonus. They are tuning choices for this run, not the result of an exhaustive search.
+The progress weight of 8 guides the motion, and the full-turn weight of 6 rewards completion. Start with these values and adjust them based on replay.
 Too much emphasis on progress can produce rough motion; a sparse completion reward alone can make exploration difficult. After adjusting either, inspect full turns, smoothness, and resets, and keep a checkpoint you can return to.
 
 ### What does each penalty control?
 
 These are the direction-training settings. Squared terms grow quickly with error, so weights cannot be compared without considering units and term magnitudes.
 
-| Term | Weight | Penalized quantity | What to watch after changing it |
-| --- | --- | --- | --- |
-| Backward pitch motion | `-0.05` | Backward pitch angular speed, rad/s | Less rocking back, without preventing the first roll |
-| Sideways tilt | `-0.5` | Projected gravity `g_y²`, dimensionless | Less sideways falling while still allowing inversion |
-| Rolling-axis alignment | `-3` | `1 - the world-Y component of the body's Y axis` | A more consistent rolling plane |
-| Lateral velocity | `-3`; `-0.2` in rounds 1–2 | World-frame `v_y²`, m²/s² | Less lateral drift without losing turns |
-| Off-axis rotation | `-0.03`; `-0.01` in rounds 1–2 | Body-frame `ω_x² + ω_z²`, rad²/s² | Less side roll and yaw while preserving forward rolls |
-| Action changes | `-0.02` | Sum of squared differences between successive joint actions | Less jitter; too much penalty can discourage starting |
-| Soft joint-limit violation | `-0.1` | Joint-position distance outside the soft limits | Fewer violations without suppressing the motion |
-| Joint torque | `-1e-5` | Sum of squared torques, N²·m² | Less sustained high-torque contact |
+- **Reduce backward rocking: weight `-0.05`.** Penalize backward pitch speed (rad/s). Check that rocking decreases without making the first roll harder.
+- **Reduce sideways falls: weight `-0.5`.** Penalize projected gravity `g_y²` (dimensionless). Check that the duck falls sideways less often and can still roll through an inverted pose.
+- **Keep a consistent rolling plane: weight `-3`.** Penalize `1 - the world-Y component of the body's Y axis`. The paragraph below explains this choice of axis.
+- **Reduce lateral drift: change `-0.2` to `-3`.** Penalize world-frame `v_y²` (m²/s²). Compare drift and turn count together so straighter motion does not come at the cost of stopping.
+- **Reduce side roll and yaw: change `-0.01` to `-0.03`.** Penalize body-frame `ω_x² + ω_z²` (rad²/s²), leaving Y-axis rotation available for forward rolls.
+- **Reduce joint jitter: weight `-0.02`.** Penalize the sum of squared changes between successive actions. If the duck is smooth but reluctant to roll, check whether this penalty is too strong.
+- **Limit joint violations: weight `-0.1`.** Penalize the distance beyond soft joint limits. Check both violations and motion range after tuning.
+- **Limit sustained high torque: weight `-1e-5`.** Penalize the sum of squared joint torques (N²·m²). Watch for prolonged pushing against the ground.
 
 Forward rolling rotates the body around its Y axis. Pure pitch rotation leaves that axis unchanged, so aligning it with world Y constrains the rolling plane while allowing the body to turn upside down.
 Requiring the body's Z axis to stay upright would oppose the full roll itself.
 
 The full-roll configuration removes the early target-linear-velocity rewards, the height-band reward that could pay even while stationary, and the automatic speed curriculum.
-First make the full motion learnable, then improve direction. This experiment did not also increase torque limits, change gravity, or apply extra assisting forces.
+Train the full motion first, then improve direction. Keep the model's torque limits and gravity settings.
 
 ## 5. PPO settings: preserve the useful starting motion
 
 These values come from `MicroDuckContinuousRollPPORunnerCfg` and the `--full-roll-v2` overrides. Network sizes and most hyperparameters were inherited from the rolling baseline.
-The [original PPO paper](https://arxiv.org/abs/1707.06347) explains the algorithm. The values below are this project's choices; the paper does not prescribe optimal settings for this robot.
+Start with the settings below, then adjust them using learning curves and replay. For the algorithm, see the [PPO paper](https://arxiv.org/abs/1707.06347).
 
-| Parameter | Value used here | Role and tuning guidance |
-| --- | --- | --- |
-| Actor / critic | `512 / 256 / 128`, ELU | Match the existing actor architecture; keep layer sizes unchanged for the warm start |
-| Initial learning rate | `1e-4`; early rolling configuration: `1.5e-4` | Smaller updates; check KL as well if motion degrades quickly |
-| Schedule / desired KL | `adaptive / 0.005`; early KL target: `0.008` | Adapt learning rate to policy change; a smaller target is usually more conservative |
-| PPO clip | `0.16` | Probability-ratio clipping in the update objective, separate from action clamping |
-| Gamma / GAE lambda | `0.995 / 0.95` | Baseline return-discount and advantage-estimation settings; not tuned independently here |
-| Entropy coefficient | `0.003` | Retain exploration; too much can disrupt useful motion, too little can stall progress |
-| Initial action standard deviation | `0.28` | Explore around the existing actor's output; distinct from the entropy coefficient |
-| Epochs / mini-batches | `5 / 8` | Five passes over each rollout; about 4096 samples per mini-batch with 1024 environments |
-| Max gradient norm | `0.8` | Limit gradient magnitude; still check observations and rewards for non-finite values |
-| Value-loss coefficient | `1.0` | Critic loss weight, inherited from the baseline |
-| Training seed | `108` | Fix the training seed for this run; evaluate again after changing it |
+- **Actor / critic: `512 / 256 / 128`, ELU.** Match the existing actor architecture; keep layer sizes unchanged for the warm start.
+
+- **Initial learning rate: `1e-4`; early rolling configuration: `1.5e-4`.** Smaller updates; check KL as well if motion degrades quickly.
+
+- **Schedule / desired KL: `adaptive / 0.005`; early KL target: `0.008`.** Adapt learning rate to policy change; a smaller target is usually more conservative.
+
+- **PPO clip: `0.16`.** Probability-ratio clipping in the update objective, separate from action clamping.
+
+- **Gamma / GAE lambda: `0.995 / 0.95`.** Baseline return-discount and advantage-estimation settings; not tuned independently here.
+
+- **Entropy coefficient: `0.003`.** Retain exploration; too much can disrupt useful motion, too little can stall progress.
+
+- **Initial action standard deviation: `0.28`.** Explore around the existing actor's output; distinct from the entropy coefficient.
+
+- **Epochs / mini-batches: `5 / 8`.** Five passes over each rollout; about 4096 samples per mini-batch with 1024 environments.
+
+- **Max gradient norm: `0.8`.** Limit gradient magnitude; still check observations and rewards for non-finite values.
+
+- **Value-loss coefficient: `1.0`.** Critic loss weight, inherited from the baseline.
+
+- **Training seed: `108`.** Fix the training seed for this run; evaluate again after changing it.
 
 The adaptive schedule changes the learning rate. Resuming a `.pt` checkpoint also restores state such as the optimizer, so `1e-4` is a configured initial value; use the logs for the actual learning rate.
-Learning rate, KL, and rewards can change together between stages. This is an engineering debugging record, not a single-factor ablation study.
+This case changed learning rate, KL, and rewards together between stages. In your own experiments, keep other settings fixed and change one group at a time to see its effect.
 
 ## 6. Why start with limited randomization?
 
@@ -186,7 +196,7 @@ Observation noise, mass randomization, friction randomization, and periodic push
 That makes it easier to distinguish a hard-to-learn objective from an environment made too difficult by randomization.
 
 Once continuous motion is stable, add one group of randomizations at a time and reuse the same evaluation metrics. Wider friction, pose, mass, and external-force ranges are future experiments, not part of this result.
-Changing randomization, learning rate, rewards, and networks together makes a single total-reward curve hard to interpret.
+When adding randomization, keep the learning rate, rewards, and network fixed, then compare success rates and motion in the same replay tests.
 
 ## 7. Know where the evaluation thresholds come from
 

@@ -77,7 +77,7 @@ test -s reference/policies/v7/roulade.onnx
 
 `onnx` reads the network so we can copy its weights; `onnxruntime` runs the original ONNX policy directly. They are separate packages.
 `setup_isaac_python_env.sh` only installs the project's local ONNX Runtime dependency. If `onnx` or RSL-RL is missing, install the matching dependency in the active Isaac Lab Python environment, then repeat the check.
-A successful import in the system Python does not check Isaac's Python environment.
+Use the Isaac Lab launcher above for dependency checks so they run in the same Python environment as training.
 
 `fetch_upstream.sh` uses the fixed commits in `upstream.lock`. It stops if an existing reference checkout has uncommitted changes; preserve your changes before continuing.
 See [Licensing](../project/licensing) for the robot model and policy sources.
@@ -159,8 +159,8 @@ If the duck never completes a full turn, go to the [debugging walkthrough](./rol
 ## 5. Once the pipeline works, try a short training run
 
 The recorded experiment used 1024 parallel environments. With less VRAM, increase the count gradually. Changing it also changes the amount of data collected per update, so your learning curve may differ.
-For a **new short experiment**, start a fresh run of up to 300 updates, capped at 15 minutes.
-This command uses the corrected reset height. The historical first-round initialization problem is explained on the debugging page.
+Start from the original rolling policy for up to 300 updates, capped at 15 minutes.
+The command already includes the reset-height correction.
 
 ```bash
 MICRODUCK_TRAIN_ENVS=1024 MICRODUCK_TRAIN_ITERATIONS=300 \
@@ -175,7 +175,7 @@ python3 scripts/run_before_deadline.py \
 
 This starts again from the original actor. To continue a previous run, pass `--resume-checkpoint` explicitly; see the [direction-training example](./roll-debugging#direction-training).
 A checkpoint is saved roughly every 100 updates. Once the training segment ends, replay the candidates before deciding whether to continue.
-Avoid older long-run wrapper commands that do not set an explicit iteration budget.
+Keep both iteration and time limits on each segment so you can inspect replay promptly.
 
 ### Terminal B: watch the training curves
 
@@ -202,7 +202,5 @@ This recorded debugging session finished early within the 120-minute budget: abo
 The next page connects those observations to the parameters, starting with control frequency and reset height, then moving on to rewards and PPO.
 
 ::: details Model and policy sources
-The October update moves the warm-start download to `reference/policies/v7/`.
-Its `roulade.onnx` SHA-256 is unchanged (`3d60da08fc13f29c1b57f41977aa898132c0d60042100149d8e775affcbca32b`).
-The case-study USD and saved results retain their historical source; see [alignment](../reference/upstream-alignment).
+The warm start uses `reference/policies/v7/roulade.onnx`. See [model and source versions](../reference/upstream-alignment) for its revision and the model source.
 :::

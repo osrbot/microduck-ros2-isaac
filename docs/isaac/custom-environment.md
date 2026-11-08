@@ -31,20 +31,17 @@ This creates directories for logs, replay output, and the original configuration
 
 ## 2. Set slow forward velocity commands {#configure}
 
-Open `source/microduck_isaac_lab/microduck_isaac_lab/tasks/velocity/velocity_env_cfg.py` in a text editor.
-Find **`__post_init__()` in `MicroDuckVelocityFlatEnvCfg`**. Keep its existing settings and append the six command and curriculum assignments shown below.
-The complete function should look like this. Edit the base class, above the `_PLAY` class at the end of the file.
+Open this configuration file in a text editor:
+
+```text
+source/microduck_isaac_lab/microduck_isaac_lab/tasks/velocity/velocity_env_cfg.py
+```
+
+Find `__post_init__()` in the `MicroDuckVelocityFlatEnvCfg` class. Keep the existing code
+and add these six lines at the end of the method. Edit this base class;
+the `_PLAY` class at the end of the file inherits its settings.
 
 ```python
-    def __post_init__(self) -> None:
-        self.decimation = 4
-        self.episode_length_s = 20.0
-        self.sim.dt = 0.005
-        self.sim.render_interval = self.decimation
-        self.sim.physics_material = self.scene.terrain.physics_material
-        self.scene.left_foot_contact.update_period = self.sim.dt
-        self.scene.right_foot_contact.update_period = self.sim.dt
-
         self.commands.base_velocity.ranges.lin_vel_x = (0.1, 0.2)
         self.commands.base_velocity.ranges.lin_vel_y = (0.0, 0.0)
         self.commands.base_velocity.ranges.ang_vel_z = (0.0, 0.0)
@@ -53,12 +50,11 @@ The complete function should look like this. Edit the base class, above the `_PL
         self.curriculum.standing_fraction = None
 ```
 
-| Setting | Why it changes |
-| --- | --- |
-| Forward speed `0.1–0.2 m/s` | Practice a narrow, low-speed range first; this range is chosen for the exercise |
-| Lateral and turning speeds `0` | Request motion along the robot's forward direction |
-| Standing and turn-in-place fractions `0` | Give every environment a forward command |
-| `standing_fraction = None` | Disable the curriculum that would gradually add standing samples |
+The six assignments do three things:
+
+- Limit forward speed to `0.1–0.2 m/s`, with lateral and turning speeds set to `0`.
+- Set standing and turn-in-place fractions to `0`, so every environment practices forward motion.
+- Disable the `standing_fraction` curriculum so it does not add standing samples later.
 
 Keep the model, joint order, observations, rewards, and PPO settings. The `_PLAY` class inherits the base configuration, so replay uses the same velocity settings.
 Forward is relative to the robot's current heading; initial headings are still randomized.
@@ -135,17 +131,15 @@ cp "$custom_backup/velocity_env_cfg.py" "$cfg"
 
 You can next add terrain, recovery poses, or a ball:
 
-| Addition | Start here | What to check |
-| --- | --- | --- |
-| Slopes or obstacles | `MicroDuckSceneCfg` | The robot resets above the ground and contacts behave correctly |
-| Recovery task | `EventsCfg`, `RewardsCfg`, `TerminationsCfg` | Time to stand from a fallen pose and the number of subsequent falls |
-| Ball kick | Ball asset, ball-position observations, kick rewards, termination rules | Ball displacement along the target direction and whether the duck stays upright |
+- **Slopes or obstacles:** edit `MicroDuckSceneCfg`. Check that the robot resets above the ground and foot contacts behave correctly.
+- **Recovery:** edit `EventsCfg`, `RewardsCfg`, and `TerminationsCfg`. Start from a fallen pose, then measure time to stand and subsequent falls.
+- **Kicking:** add a ball, ball-position observations, resets, and kick rewards. Measure ball displacement along the target direction and watch whether the duck stays upright.
 
 The playground already has a 70 mm, 15 g ball whose physical settings you can reuse.
 The training environment still needs ball-position observations, resets, and rewards.
 Adding observations changes the input size, so update the network too; the old 61-input policy cannot directly consume extra ball-position values.
 
 <div class="md-page-complete">
-  <strong>Next: recovery and turning methods</strong>
-  <p>You can now edit a configuration, check that it takes effect, and replay the model. Chapter 16 explains changes to teachers, starting poses, and rewards.</p>
+  <strong>Next: train recovery and turning</strong>
+  <p>You can now edit a configuration, check that it takes effect, and replay the model. Chapter 16 shows how to download a model, train recovery and turning, and check the motion in playback.</p>
 </div>

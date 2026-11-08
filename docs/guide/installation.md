@@ -135,7 +135,7 @@ export ISAACLAB_DIR=/path/to/IsaacLab
 ```
 
 Replace `/path/to/IsaacLab` with the real directory on your computer, for
-example `/home/duck/rlgpu_ws/IsaacLab`. Do not paste the placeholder unchanged.
+example `/home/duck/rlgpu_ws/IsaacLab`.
 
 Check the GPU and launcher:
 
@@ -156,13 +156,16 @@ From the repository root:
 ./scripts/setup_isaac_python_env.sh
 ```
 
-The scripts create ignored `reference/` and `work/` directories inside this project. They do not modify Isaac Lab.
-The fetch script needs Python 3.11 or newer (`tomllib`). Sources go into
-`reference/microduck_rl/` and `reference/microduck_runtime/`; the immutable
-official weights, manifest and model card used by this tutorial go into `reference/policies/v7/`.
-The playground's historical sitting weight is also downloaded to `reference/policies/isaac-legacy/`.
-An existing historical `reference/microduck/` directory is left untouched.
-See [upstream alignment](../reference/upstream-alignment) before migrating a previous checkout.
+The first script downloads the MicroDuck model and policies and requires
+Python 3.11 or newer. The second installs ONNX Runtime into
+`work/isaac_python_pkgs/` for the playback scripts.
+
+Policies are saved under `reference/policies/`; source code goes into
+`reference/microduck_rl/` and `reference/microduck_runtime/`. See
+[model and source versions](../reference/upstream-alignment) for file versions
+and instructions for updating an existing workspace.
+
+Check the downloaded files and dependency:
 
 ```bash
 test -s reference/policies/v7/manifest.json \

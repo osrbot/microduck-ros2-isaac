@@ -102,8 +102,15 @@ Press <kbd>Ctrl</kbd>+<kbd>C</kbd> in Terminal A, wait for the launch to stop, t
 ros2 launch microduck_description view_microduck.launch.py use_gui:=true
 ```
 
-RViz and Joint State Publisher should open. Move `head_yaw` slightly, return it near zero, then move one knee. The
-matching joint chain should move in RViz. These sliders publish joint positions; they do not simulate gravity or contact.
+RViz and Joint State Publisher should open:
+
+1. Move `head_yaw` slightly and check that the head turns.
+2. Return it close to `0`.
+3. Move one knee and check that the matching leg bends.
+4. Click **Center**, or return the sliders to zero, to restore a recognizable pose.
+
+The slider range follows the URDF joint limits. Use this view to check joint
+positions; balance, gravity, and contacts are covered in the Isaac simulation.
 
 <div class="md-result-label">OFFICIAL UI REFERENCE · JOINT STATE PUBLISHER</div>
 

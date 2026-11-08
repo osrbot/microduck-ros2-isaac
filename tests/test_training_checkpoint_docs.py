@@ -17,6 +17,7 @@ from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 PAGES = [ROOT / "docs" / locale / "guide/training-checkpoints.md" for locale in ("", "zh")]
+START_PAGES = [ROOT / "docs" / locale / "guide/velstand-v8.md" for locale in ("", "zh")]
 SOURCE = "bae39f5900b318f7e87fc485c30a31213cfa14eb"
 REVISION = "64d28ce092253c509b51031ec7ccb53790a00d0d"
 STUDENT_SHA = "2c185f1e6982a0a43d41403239bc0c5b0a9d654e4840d25572200c16abe2aa6b"
@@ -34,11 +35,11 @@ def blocks(text, language="bash"):
 class TrainingCheckpointDocsTests(unittest.TestCase):
     def test_translations_keep_commands_and_section_anchors_identical(self):
         en, zh = [page.read_text() for page in PAGES]
-        self.assertEqual(len(blocks(en)), 5)
+        self.assertEqual(len(blocks(en)), 4)
         self.assertEqual(blocks(en), blocks(zh))
         self.assertEqual(blocks(en, "python"), blocks(zh, "python"))
         self.assertEqual(re.findall(r"\{#([\w-]+)\}", en), re.findall(r"\{#([\w-]+)\}", zh))
-        self.assertEqual(len(re.findall(r"\{#([\w-]+)\}", en)), 8)
+        self.assertEqual(len(re.findall(r"\{#([\w-]+)\}", en)), 7)
 
     def test_command_syntax_without_running_training(self):
         for code in blocks(PAGES[0].read_text()):
@@ -48,7 +49,7 @@ class TrainingCheckpointDocsTests(unittest.TestCase):
                 ast.parse(python)
 
     def test_student_and_both_teachers_are_pinned(self):
-        for page in PAGES:
+        for page in START_PAGES:
             text = page.read_text()
             self.assertIn(f"git checkout --detach {SOURCE}", text)
             self.assertIn(STUDENT_SHA, text)
@@ -59,7 +60,7 @@ class TrainingCheckpointDocsTests(unittest.TestCase):
             self.assertIn('"anchor_wandb_run_path": None', teacher_edit)
 
     def test_examples_do_not_publish_or_reset_the_curriculum(self):
-        for page in PAGES:
+        for page in PAGES + START_PAGES:
             code = "\n".join(blocks(page.read_text()))
             for forbidden in ("git push", "git apply", "uv run publish", "uv run share-training",
                               "--hf-jobs", "--agent.resume", "--wandb-run-path", "MICRODUCK_WARM_START=1"):
@@ -67,19 +68,23 @@ class TrainingCheckpointDocsTests(unittest.TestCase):
             self.assertIn("env -u MICRODUCK_WARM_START", code)
             self.assertIn("--agent.logger tensorboard", code)
             self.assertIn("--agent.seed 20261030", code)
-            self.assertIn("--agent.max-iterations 5", code)
-            self.assertIn("--agent.save-interval 1", code)
+            if page in START_PAGES:
+                self.assertIn("--agent.max-iterations 5", code)
+                self.assertIn("--agent.save-interval 1", code)
+            else:
+                self.assertIn("--agent.max-iterations 100", code)
+                self.assertIn("--agent.save-interval 25", code)
 
-    def test_limits_and_original_lineage_remain_visible(self):
+    def test_continuation_compares_input_and_output_models(self):
         for page in PAGES:
             text = page.read_text()
-            for expected in ("j4i6yoq2_1250", "qz5g3bwi_1750", "microduck_roulade/blrqbcit_750",
-                             "3750776761ecfaa5671b36972087cafba45b8527", "uncommitted.diff",
-                             "claude_experiments/velstand_rise_battery.py", "velstand_yaw_probe.py",
-                             "export_dirty=true", "upstream.lock"):
+            for expected in ('--init-checkpoint "$candidate"',
+                             '--checkpoint-file "$candidate"', '--checkpoint-file "$after"',
+                             "before.onnx", "after.onnx", "scene_training_playback.xml",
+                             "--new-cmd-obs --action-scale 1.0", "--ang-vel-z 0.6"):
                 self.assertIn(expected, text)
-            for code in blocks(text):
-                self.assertNotIn("claude_experiments/", code)
+            for unavailable in ("claude_experiments/", "j4i6yoq2_1250", "qz5g3bwi_1750"):
+                self.assertNotIn(unavailable, text)
 
     def test_navigation_and_links_resolve(self):
         config = (ROOT / "docs/.vitepress/config.mts").read_text()
@@ -98,7 +103,7 @@ class TrainingCheckpointDocsTests(unittest.TestCase):
 
     def run_download_example(self, corrupt_teacher=False):
         """Exercise the documentation's downloader against local fake Hub files."""
-        text = PAGES[0].read_text()
+        text = START_PAGES[0].read_text()
         code = re.findall(r"<<'PY'\n(.*?)\nPY", "\n".join(blocks(text)), re.S)[0]
         payload = b"offline-documentation-fixture"
         fixture_sha = hashlib.sha256(payload).hexdigest()

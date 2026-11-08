@@ -1,10 +1,9 @@
 # Saved test results
 
-Validation dates: 2026-08-31 to 2026-09-02 (Asia/Shanghai). JSON files below `artifacts/` are
-the machine-readable evidence; this page is the human summary.
-
-This is the historical baseline, not an October rerun. See
-[upstream alignment](./upstream-alignment) for the new source and local checks.
+This page summarizes tests run from August 31 to September 2, 2026
+(Asia/Shanghai). Full JSON reports are saved under `artifacts/`. Checks for
+the October source update are listed separately under
+[model and source versions](./upstream-alignment).
 
 ## Inputs and structure
 
@@ -23,13 +22,12 @@ This is the historical baseline, not an October rerun. See
 | Isaac walk, `vx=0.3`, scale 0.9 | 10 s | `[1.481570, 0.412802, 0.118544]` | 0.068429 rad | finite, upright |
 | Isaac Kit walk, same command | 60 s | `[-0.086344, 6.222491, 0.120011]` | 0.068429 rad | finite, upright, clean exit |
 
-The matched 10-second walks pass behavioral smoke checks: timing, command, and
-scale match; both runs remain finite and upright. Final height differs by
+Both 10-second walks used the same timing, command, and action scale. Both
+robots stayed upright, with no NaN or infinite values. Final height differs by
 0.000935 m and maximum tilt by 0.004493 rad.
 
 Forward displacement differs by about 28.7%, and lateral drift differs in both
-magnitude and direction. Therefore these numbers explicitly reject a claim of
-trajectory parity. Isaac uses PhysX contacts and a simplified implicit-PD
+magnitude and direction. Isaac uses PhysX contacts and a simplified implicit-PD
 actuator; the upstream training stack uses MuJoCo and a detailed BAM XL330
 model.
 

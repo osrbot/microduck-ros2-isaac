@@ -1,6 +1,6 @@
 # 故障排查
 
-从对应现象开始检查。除明确写了 `cd ros2_ws` 的代码块外，命令均在项目根目录执行。
+从对应现象开始检查。除小节另有说明外，命令均在项目根目录执行。
 ROS 命令使用已经加载 ROS 和工作区环境的终端。Humble 用户将命令中的 `jazzy` 换成 `humble`。
 
 ## RViz 相机不能移动
@@ -47,6 +47,17 @@ ros2 run tf2_ros tf2_echo world ankle_left
 ```
 
 若 JointState 变化而 TF 不变，检查 `robot_state_publisher` 是否运行且使用同一份 `robot_description`。
+
+## MuJoCo 回放时，鸭子不动或按键没反应 {#mujoco-not-walking}
+
+本节对应[第 16 章的训练模型回放](./guide/velstand-v8#evaluation)。先检查这四项：
+
+1. **键盘焦点放在终端。** 看着 MuJoCo 窗口，把焦点切回启动它的终端，再按 ↑ 前进、A 左转、E 右转。空格清零速度指令。
+2. **加载的是刚导出的模型。** 检查启动命令的 `--walking` 路径。继续训练用 `.pt`，这个回放程序使用 `.onnx`。
+3. **保留完整启动参数。** 使用第 16 章准备的场景、`--new-cmd-obs` 和 `--action-scale 1.0`。改变场景或执行器设置，会影响同一个模型的动作。
+4. **先退出，再重新运行。** 终端按 Q 退出。沿用第 16 章的完整回放命令，不额外添加其他行走或站立模型。
+
+如果终端出现模型维度、文件路径或依赖错误，先处理报错再试按键。若模型能转但走得不好，保留这段回放，按[第 17 章](./guide/training-checkpoints)比较训练前后的动作。
 
 ## Isaac 提示缺少 ONNX Runtime
 

@@ -31,20 +31,16 @@ cp "$cfg" "$custom_backup/velocity_env_cfg.py"
 
 ## 2. 把速度命令改为低速直行 {#configure}
 
-用文本编辑器打开 `source/microduck_isaac_lab/microduck_isaac_lab/tasks/velocity/velocity_env_cfg.py`。
-找到 **`MicroDuckVelocityFlatEnvCfg` 类中的 `__post_init__()`**，保留原有设置，在末尾加入下面的六行速度和课程设置。
-修改后的函数如下；文件末尾还有一个 `_PLAY` 类，本步修改前面的基础类。
+用文本编辑器打开这个配置文件：
+
+```text
+source/microduck_isaac_lab/microduck_isaac_lab/tasks/velocity/velocity_env_cfg.py
+```
+
+找到 `MicroDuckVelocityFlatEnvCfg` 类中的 `__post_init__()`。保留已有代码，在函数末尾添加以下六行。
+本步修改基础类；文件末尾的 `_PLAY` 类会继承它的设置。
 
 ```python
-    def __post_init__(self) -> None:
-        self.decimation = 4
-        self.episode_length_s = 20.0
-        self.sim.dt = 0.005
-        self.sim.render_interval = self.decimation
-        self.sim.physics_material = self.scene.terrain.physics_material
-        self.scene.left_foot_contact.update_period = self.sim.dt
-        self.scene.right_foot_contact.update_period = self.sim.dt
-
         self.commands.base_velocity.ranges.lin_vel_x = (0.1, 0.2)
         self.commands.base_velocity.ranges.lin_vel_y = (0.0, 0.0)
         self.commands.base_velocity.ranges.ang_vel_z = (0.0, 0.0)
@@ -53,12 +49,11 @@ cp "$cfg" "$custom_backup/velocity_env_cfg.py"
         self.curriculum.standing_fraction = None
 ```
 
-| 设置 | 为什么这样改 |
-| --- | --- |
-| 前进速度 `0.1～0.2 m/s` | 先练较小范围的前进速度；这是练习用的目标范围 |
-| 横向速度和转向速度均为 `0` | 本次只要求沿自身前方行走 |
-| 站立、原地转向比例均为 `0` | 每个环境都收到前进命令 |
-| `standing_fraction = None` | 关闭会逐步增加站立样本的课程，保持上面的设置 |
+这六行设置做了三件事：
+
+- 前进速度限定在 `0.1～0.2 m/s`，横移和转向都设为 `0`。
+- 站立和原地转向比例设为 `0`，让每个环境都练习前进。
+- 关闭 `standing_fraction` 课程，避免训练过程中又加入站立样本。
 
 模型、关节顺序、观测、奖励和 PPO 参数沿用原任务。`_PLAY` 类继承基础类，因此回放也使用这些速度设置。
 “向前”以机器人当前朝向为准；它仍会从不同朝向出生。
@@ -132,16 +127,14 @@ cp "$custom_backup/velocity_env_cfg.py" "$cfg"
 
 下一步可以增加坡面、起身姿态或小球。需要改动的位置如下：
 
-| 想增加什么 | 先修改哪里 | 怎么检查 |
-| --- | --- | --- |
-| 坡面或障碍 | `MicroDuckSceneCfg` | reset 后机器人位于地面上，接触正常 |
-| 起身任务 | `EventsCfg`、`RewardsCfg`、`TerminationsCfg` | 从倒地开始，记录站起用时和再次摔倒次数 |
-| 踢球任务 | 场景中的球、球位置观测、踢球奖励和终止条件 | 记录球沿目标方向的位移，同时检查鸭子是否站稳 |
+- **坡面或障碍：**修改 `MicroDuckSceneCfg`。重置后检查机器人是否在地面上、脚底接触是否正常。
+- **起身：**修改 `EventsCfg`、`RewardsCfg` 和 `TerminationsCfg`。让机器人从倒地姿态开始，记录站起用时和再次摔倒次数。
+- **踢球：**添加球、球位置观测、重置和踢球奖励。记录球沿目标方向的位移，同时观察鸭子是否站稳。
 
 游乐场已有 70 mm、15 g 小球，可参考它的物理设置。训练环境仍需新增球的位置观测、重置与奖励。
 加入新观测后，输入维度会变化，要同步调整网络；旧的 61 维策略不能直接读取额外的球位置。
 
 <div class="md-page-complete">
   <strong>下一步：学习起身和转向的训练方法</strong>
-  <p>你已经知道如何修改配置、确认生效并回放模型。第 16 章进一步解释教师模型、初始姿态和奖励的调整。</p>
+  <p>你已经知道如何修改配置、确认生效并回放模型。第 16 章带你下载模型，训练起身与转向，再回放检查动作。</p>
 </div>

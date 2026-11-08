@@ -1,14 +1,13 @@
 # Model and source versions
 
-The source lock, official-policy downloader and ROS description have been updated.
-Local MuJoCo and structural checks pass. **The new Isaac conversion and ROS/RViz
-runtime have not been retested.** The bundled Isaac USD, native training model
-and historical results remain separate.
-
-See [chapter 16](../guide/velstand-v8) for recovery and turning methods, and [chapter 17](../guide/training-checkpoints) to download a model and continue training.
-Each chapter specifies its own inputs; follow its commands in order.
+Use this page to check which source and model files the tutorial uses. For your first installation, follow [environment setup](../guide/installation).
+For training, complete the download, training, and playback steps in [chapter 16](../guide/velstand-v8), then try tuning in [chapter 17](../guide/training-checkpoints).
 
 ## 1. Which versions are selected? {#versions}
+
+Use the default download command below. Expand the table when you need to check where a file came from.
+
+::: details Source revisions, model versions, and locations
 
 | Input | Immutable version | Location |
 | --- | --- | --- |
@@ -23,14 +22,32 @@ The downloader refuses dirty reference checkouts and mismatched existing policy
 files. Keep any local modifications before retrying; do not delete them to make
 a check pass. An existing `reference/microduck/` snapshot is left untouched.
 
+:::
+
 ```bash
 ./scripts/fetch_upstream.sh
 ```
 
 The fetch script uses Python 3.11+ and downloads the ten default ONNX files, their manifest
 and model card, plus the historical sit/stand weight used by the playground.
-All 13 files are hash-checked. The runtime checkout is a source reference: this does **not**
-install a physical-robot daemon, flash firmware, or upgrade Isaac Lab.
+All 13 files are hash-checked. The runtime source is kept in the reference directory for inspection.
+
+### Choosing a model after the November update
+
+Keep using the default model listed above. On November 6, 2026, upstream
+[restored the earlier walking weights](https://github.com/pollen-robotics/microduck/commit/b3901367f96b0d8d5db8dc3f146c6616627179eb)
+after the later experimental model performed worse on the physical robot.
+The November 9 checksum comparison confirmed that all ten ONNX files and `manifest.json` in the latest official set
+match this tutorial's default downloads. There is no need to download or replace those models.
+
+To train your own model, start with the [environment setup in chapter 16](../guide/velstand-v8#sources) and download its training files in order.
+The Isaac playground's sit/stand model is still downloaded separately as listed above.
+
+::: details Official policy set checked for this update
+The official policy-set revision is [`283771bcb369`](https://huggingface.co/pollen-robotics/microduck-policies/commit/283771bcb3690a0a94a288c108365d9b630d21e4).
+Its `velstand.onnx` SHA-256 is `ce894d30b3343036d499bfac1102bdaa58d59a21c1b58401ecb70fb6a2f63e0a`,
+matching the default file in `upstream.lock`.
+:::
 
 ## 2. Start with the ROS description {#ros-description}
 
@@ -52,7 +69,7 @@ with the old name has full collision geometry and is not an interchangeable
 input. Both are still 14-action models; downloading the current runtime does
 not add a controlled mouth joint to this ROS/ONNX contract.
 
-## 3. Check policies without Isaac {#policy-probe}
+## 3. Check models in MuJoCo {#policy-probe}
 
 The isolated environment uses Python 3.12, MuJoCo 3.10.0, ONNX Runtime 1.24.4 and
 NumPy 2.4.1. `setup_mujoco_env.sh` uses `uv` when available, otherwise a local
@@ -68,10 +85,11 @@ work/mujoco_env/bin/python scripts/run_mujoco_baseline.py \
   --output artifacts/upstream-alignment/20261010/velstand_groundcontact_probe.json
 ```
 
-The last command is a **flat-ground compatibility probe** in the simplified
-ground-contact model, covering loading, finite values, and posture. Recovery and turning training also requires the Rough + Backlash environment.
-Upstream documents standing roll/pitch control and still lists body-height and
-slow-turn limitations in its [VelStand notes](https://github.com/pollen-robotics/microduck_rl/blob/ceca01706143d729305baa94cbd8ab990979e325/docs/velstand_policy.md).
+The last command runs the flat-ground scene for 10 seconds and saves a report. Check that the model loads, its values remain finite, and the duck finishes upright.
+Follow chapter 16 for the recovery and turning exercise.
+
+Replay trained models using [chapter 16](../guide/velstand-v8#evaluation).
+If the keyboard does not respond or the duck stays still, use the [MuJoCo troubleshooting steps](../troubleshooting#mujoco-not-walking).
 
 ## 4. What changes in the Isaac tutorial? {#isaac-path}
 
@@ -97,9 +115,8 @@ export ISAACLAB_DIR=/path/to/IsaacLab
   --output artifacts/isaac/groundcontact/stand.json
 ```
 
-Only after that candidate passes standing and walking checks, maintainers can
-explicitly try the updated sitting policy. This is an **unvalidated experiment**,
-not the beginner launch command:
+The sitting test below is for maintainers and has not yet been validated at
+runtime. First check standing and walking with the newly converted model, then run:
 
 ```bash
 ./scripts/run_isaac_playground.sh \
@@ -110,8 +127,8 @@ not the beginner launch command:
 
 The converter writes a separate `robot_groundcontact/` candidate and refuses
 to overwrite an existing candidate. It never replaces the historical USD.
-Conversion/structure checks alone do not promote the candidate into native
-training or validate the updated sitting/standing transitions.
+Test standing and walking with the new USD before using it for training.
+Check sitting and skill transitions separately as well.
 
 ## 5. Evidence from 2026-10-10 {#evidence}
 
@@ -128,8 +145,9 @@ training or validate the updated sitting/standing transitions.
 | Historical USD | Structural checks still pass; file contents unchanged |
 | New USD / PhysX playback / ROS GUI | Not run in this update |
 
-Reports are under `artifacts/upstream-alignment/20261010/`. These short,
-deterministic probes are not a robustness score or proof of speed tracking.
-The [older results](./results) retain their own dates and source revisions.
+Reports are under `artifacts/upstream-alignment/20261010/`. These tests cover
+short replays from fixed starting states. Long walks, velocity error, and
+disturbance recovery need further testing. See [saved test results](./results)
+for earlier runs.
 See [licensing](../project/licensing) for the clarified split between mesh and
 XML/code licenses.

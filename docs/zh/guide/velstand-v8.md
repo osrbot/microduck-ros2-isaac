@@ -1,295 +1,233 @@
 # 训练鸭子起身和转向
 
-这一章介绍怎样通过教师模型、初始姿态和奖励设置，改善鸭子的起身和转向动作。
-我们以官方 VelStand 模型为例，说明如何调整参数，以及怎样检查效果。
+这一章带你完成一次 MuJoCo 训练：下载已有模型，继续训练几轮，再把保存的模型放进仿真里，
+试试行走、转向和跌倒后起身。先把整个流程跑通，下一章再调整参数。
+
+如果你正在做前面的 Isaac Lab 训练，继续按[第 10 章](../isaac/training)操作；本章需要另建 MuJoCo 训练环境。
 
 <div class="md-tutorial-meta" role="list" aria-label="本页概览">
-  <div role="listitem"><span>学习内容</span><strong>起身与转向</strong></div>
   <div role="listitem"><span>仿真平台</span><strong>MuJoCo</strong></div>
-  <div role="listitem"><span>所用模型</span><strong>VelStand</strong></div>
-  <div role="listitem"><span>动手操作</span><strong>第 17 章继续训练</strong></div>
+  <div role="listitem"><span>运行环境</span><strong>Linux + CUDA</strong></div>
+  <div role="listitem"><span>需要模型</span><strong>1 个训练模型 + 2 个教师</strong></div>
+  <div role="listitem"><span>第一次运行</span><strong>先做 5 次更新</strong></div>
 </div>
 
-想直接动手，可以接着看[第 17 章：用现成模型继续训练](./training-checkpoints)。
-本章使用 MuJoCo/mjlab；Isaac Lab 的操作仍按[第 10 章](../isaac/training)进行。
+> 本章命令已对照源码检查，完整 GPU 训练和回放仍待实测。
 
-## 1. 训练效果 {#results}
+## 1. 准备训练环境 {#sources}
 
-VelStand 用一个策略完成行走、零速度站立和跌倒恢复。后续训练主要改善了两个问题：
-某些仰躺姿态起不来，以及转向指令给了、身体却没怎么转。
-
-| 上游对照项 | 改进前 | 改进后 |
-| --- | --- | --- |
-| 仰躺、随机关节姿态起身成功率 | 73% | 94% |
-| 侧躺、随机关节姿态起身成功率 | 91% | 96% |
-| 坐姿起身成功率 | 89% | 99% |
-| 原地转向指令 +0.6 rad/s，实际角速度 | +0.08 rad/s | +0.52 rad/s |
-| 原地转向指令 −0.6 rad/s，实际角速度 | −0.03 rad/s | −0.57 rad/s |
-
-数据来自[上游训练记录](https://github.com/pollen-robotics/microduck_rl/blob/b02fdea4902c2b93b7d34a83a6f05da4ececb7d3/docs/velstand_policy.md)：
-仿真评估使用平地与齿隙模型；起身测试每类为两组、每组 128 个环境、观察 12 秒；
-转向数值取前 2 秒之后仍直立环境的均值，不是把摔倒样本也计入的总体成功率。
-上游另记录了实机测试；表中为其仿真评估结果，本项目尚未复测。
-
-仍待改善的动作包括约 0.3 rad/s 的慢速原地转向和身体高度控制。
-普通前向速度跟踪没有同等幅度的提升。
-
-## 2. 起身和转向的训练方法 {#method}
-
-### 起身：调整教师输入和初始姿态
-
-学生从已有行走模型继续训练，PPO 根据奖励调整动作；
-同时用行为克隆（BC）向两个冻结的教师学习：直立时保住走路，倒下时学习起身。
-基础路由以身体倾角区分，行走教师主要管小于 25° 的状态，起身教师主要管大于 35° 的状态，
-中间的倾角范围主要由 PPO 优化；站立时的身体控制另有教师选择规则。
-
-起身教师遇到某些腿部姿态时会停住，学生也会模仿这一行为。
-处理方式是：**在身体倾角较大时，修改起身教师看到的输入**。
-
-| 改动 | 上游设置 | 为什么这样改 |
-| --- | --- | --- |
-| 起身教师的遮蔽阈值 | 倾角大于 75° | 倒得很彻底时绕开卡住的关节组合；起身后半程恢复完整输入 |
-| 遮蔽范围 | 观测 `[6:48]` 置零 | 包含关节相对位置、速度、上一次动作；保留重力方向等输入 |
-| 随机关节初始化 | 倒地初始化分支内 50% | 不只练标准 HOME 腿姿 |
-| 随机空间朝向 | 倒地初始化分支内 25% | 覆盖更多落地朝向；这一类也随机化关节 |
-| 坐姿初始化 | 全部重置的独立 5% 分支 | 补上坐着到站起来的过程 |
-
-这些概率不是同一个分母，不能直接相加。零相对关节位置表示 HOME 参考姿态，
-不表示把仿真里的关节瞬间摆回 HOME；学生和物理状态都没有被遮蔽或重置。
-35° 是起身教师参与教学的门槛，75° 是遮蔽教师输入的门槛，也不能混为一谈。
-实现见[教师输入与 BC](https://github.com/pollen-robotics/microduck_rl/blob/b02fdea4902c2b93b7d34a83a6f05da4ececb7d3/src/mjlab_microduck/tasks/distill.py)
-和[VelStand 配置](https://github.com/pollen-robotics/microduck_rl/blob/b02fdea4902c2b93b7d34a83a6f05da4ececb7d3/src/mjlab_microduck/tasks/microduck_velstand_env_cfg.py)。
-
-### 转向：校准教师动作，调整奖励
-
-行走教师本身存在转向死区，直接模仿会把它也继承下来。
-训练中先根据教师的响应表换算转向指令，让教师做出接近目标的动作，再把动作教给学生。
-**学生始终接收真实的目标指令**，这项调整发生在训练时的教师动作生成过程中。
-
-| 改动 | 上游设置 | 调参依据 |
-| --- | --- | --- |
-| 教师转向映射 | 按平面速度、目标角速度、左右方向查表插值 | 左右响应不完全对称，固定倍率不够 |
-| 精细转向奖励 | `track_yaw_fine`：std 0.35，权重 2 | 比原来约 0.71 的宽容区间更关注小误差；std 是奖励核宽度，不是传感器噪声 |
-| 原地转向样本 | 速度指令重采样时占 20% | 保证训练真的见到原地转向 |
-| 最小转向幅度 | 0.2 rad/s | 覆盖低速区，但不代表低速区已经全部达标 |
-
-映射表在 `ANCHOR_YAW_REMAP` 中，不能换一位教师还照用旧表。
-本例使用 `ENABLE_ANCHOR_YAW_REMAP=True`。
-`ENABLE_YAW_FIX` 来自一次效果不佳的实验，保持 `False`。
-使用改进后的模型时，关闭旧运行时的转向补偿，避免重复修正。参数与开关均见上述固定版本配置。
-
-## 3. 下载模型并试运行 {#try-v8}
-
-::: details 源码和模型校验信息
-本页采用以下固定来源，避免以后 `main` 或标签移动，让同一条命令拿到不同文件：
-
-| 用途 | 固定版本 |
-| --- | --- |
-| 本章对应源码 | `b02fdea4902c2b93b7d34a83a6f05da4ececb7d3` |
-| 本章使用的策略集 | `665ae4eb20bfe13bca1ef4ea6d4bb6b4a096e448` |
-| `velstand.onnx` SHA-256 | `2fc7f8ee6acd7d0d3f66a99927b5d5a56589aeed02ec714de329b252d5ccf492` |
-
-官方清单仍声明 61 维观测、14 维动作、50 Hz 控制。本次策略集只有 `velstand.onnx`
-与教程默认权重不同，其余九个 ONNX 的哈希一致；模型 XML/STL 也没有在这次 RL 差异中改变。
-来源：[固定版策略清单](https://huggingface.co/pollen-robotics/microduck-policies/blob/665ae4eb20bfe13bca1ef4ea6d4bb6b4a096e448/manifest.json)
-与[源码差异](https://github.com/pollen-robotics/microduck_rl/compare/ceca01706143d729305baa94cbd8ab990979e325...b02fdea4902c2b93b7d34a83a6f05da4ececb7d3)。
-:::
-
-<div class="md-step-kicker"><span>选做 A</span><strong>终端 A · 本项目仓库根目录</strong></div>
-
-先按[原有环境准备](./installation)取得默认输入，再准备本地 MuJoCo 环境：
-
-```bash
-./scripts/fetch_upstream.sh
-./scripts/setup_mujoco_env.sh
-```
-
-下面下载用于起身和转向的模型到独立目录，复用项目现有的校验下载器。
-已有文件不一致时会报错，不会覆盖；相同文件重复执行只校验。
-
-```bash
-work/mujoco_env/bin/python - <<'PY'
-from pathlib import Path
-import sys
-sys.path.insert(0, str(Path("scripts").resolve()))
-from fetch_policies import fetch_file, file_sha256
-
-revision = "665ae4eb20bfe13bca1ef4ea6d4bb6b4a096e448"
-expected = "2fc7f8ee6acd7d0d3f66a99927b5d5a56589aeed02ec714de329b252d5ccf492"
-target = Path("reference/policies/v8/velstand.onnx")
-fetch_file(
-    f"https://huggingface.co/pollen-robotics/microduck-policies/resolve/{revision}/velstand.onnx",
-    target, expected,
-)
-print(target, file_sha256(target))
-PY
-```
-
-接着用相同条件分别检查默认模型与改进后的模型。报告放进新的时间戳目录，不覆盖原记录：
-
-```bash
-probe_dir="$PWD/artifacts/velstand-v8/$(date +%Y%m%d-%H%M%S)"
-mkdir -p "$probe_dir"
-for policy_version in v7 v8; do
-  work/mujoco_env/bin/python scripts/run_mujoco_baseline.py \
-    --policy "reference/policies/$policy_version/velstand.onnx" \
-    --duration 10 --vx 0.3 --action-scale 0.9 \
-    --output "$probe_dir/$policy_version.json"
-done
-```
-
-这是现有简化接地模型中的短时兼容性检查，查看能否加载、数值是否有限、姿态是否正常；
-完整的起身和转向测试需使用后文的训练环境。本节运行命令已按源码核对，尚待 GPU 复测。
-
-## 4. 两阶段训练参数 {#training}
-
-训练分为两步：先改善起身，再调整转向。想亲手继续训练，直接按[第 17 章](./training-checkpoints)下载已公开的模型和两个教师。
-
-下方保留上游原始实验的命令，供核对参数和研究训练过程时查阅。
-
-:::: details 原始两阶段实验：参数与命令
-### 准备训练模型
-
-正式训练需要 Linux/CUDA GPU、Python 3.12、`uv`，并使用上游锁定依赖。
-任务是 `Mjlab-VelStand-Rough-Backlash-MicroDuck`：包含全碰撞模型、粗糙地形、
-BAM XL330 执行器与齿隙。
-
-除了续训输入，BC 还会加载两个教师。开始前确认有权限获取以下原始 `.pt`：
-
-| 材料 | 上游 W&B run | 文件 |
-| --- | --- | --- |
-| 初始行走模型 | `pollen-robotics/mjlab_microduck/j4i6yoq2` | `model_1250.pt` |
-| 起身教师 | `pollen-robotics/mjlab_microduck/69u48n8l` | `model_9750.pt` |
-| 行走教师 | `pollen-robotics/mjlab_microduck/441tzs6d` | `model_3750.pt` |
-| 上游阶段 A 的选模结果 | `pollen-robotics/mjlab_microduck/qz5g3bwi` | `model_1750.pt` |
-
-::: tip 现在可以从最终模型继续训练
-最终 VelStand 模型和两个教师已经公开，具体操作见[第 17 章](./training-checkpoints)。
-本节保留原始两阶段实验的参数和命令；其中 `j4i6yoq2_1250`、`qz5g3bwi_1750` 仍需取得访问权限。
-两章使用不同源码版本，请分别使用各自页面中的完整命令。
-:::
-
-这套历史实验需要表中的原始 `.pt` 文件；其中部分文件尚未确认可公开下载。
-ONNX 用于推理，继续训练需要保存了训练状态的 `.pt` 模型。
-只加载可信来源的 `.pt`，同时保存来源与 SHA-256。
-
-### 建独立实验目录
-
-<div class="md-step-kicker"><span>选做 B</span><strong>有 CUDA 的 Linux 主机 · 本项目仓库根目录</strong></div>
-
-不切换 `reference/microduck_rl/` 的默认 checkout。下面只为这条实验路线准备独立源码；
-如果目录已经存在，先检查它的版本和本地修改，不重复克隆或强制检出。
+准备一台带 NVIDIA 显卡的 Linux 电脑，安装好驱动、Python **3.12** 和 `uv`。
+回放需要桌面会话。在本项目根目录打开终端，执行下面的命令。它会创建单独的训练目录并安装依赖。
+如果 `reference/microduck_rl-training/` 已存在，先检查里面的版本和修改，再决定是否复用。
 
 ```bash
 git clone --filter=blob:none --no-checkout \
-  https://github.com/pollen-robotics/microduck_rl.git reference/microduck_rl-v8
-cd reference/microduck_rl-v8
-git checkout --detach b02fdea4902c2b93b7d34a83a6f05da4ececb7d3
-mkdir -p ../../work/velstand-v8/logs
-ln -s ../../work/velstand-v8/logs logs
+  https://github.com/pollen-robotics/microduck_rl.git reference/microduck_rl-training
+cd reference/microduck_rl-training
+git checkout --detach bae39f5900b318f7e87fc485c30a31213cfa14eb
+mkdir -p ../../work/training-checkpoints/logs
+ln -s ../../work/training-checkpoints/logs logs
+export HF_HUB_CACHE="$PWD/../training-checkpoints/hub"
 uv sync --frozen
 ```
 
-训练日志通过 `logs` 链接归入本项目 `work/velstand-v8/logs/`。
-先看上游 CLI 帮助，再确认登录的是自己的 W&B 账号；首次下载可能需要该账号对源 run 的访问权限。
-不要向官方项目写入自己的实验记录。
+后面的命令都在 `reference/microduck_rl-training/` 中、同一个终端里执行。
+下载的模型保存在 `reference/training-checkpoints/hub/`，日志保存在本项目的 `work/training-checkpoints/logs/`。
+重新打开终端后，进入训练目录，并重新执行上面的 `export HF_HUB_CACHE=...`。
+
+## 2. 下载模型，设置教师 {#inputs}
+
+这次用三个模型：
+
+| 模型 | 作用 |
+| --- | --- |
+| VelStand | 你要继续训练的模型，已有行走、站立和起身能力 |
+| 起身教师 | 训练时提供起身动作的参考 |
+| 行走教师 | 帮助保留原有的行走能力 |
+
+“教师”就是提供参考动作的现成模型。训练程序会同时参考两个教师，再根据奖励调整正在训练的模型。
+
+把下面整段复制到终端运行。它会下载三个模型及其说明文件，并自动检查下载是否完整。
 
 ```bash
+uv run python - <<'PY'
+import hashlib
+import json
+from pathlib import Path
+from huggingface_hub import hf_hub_download
+
+repo = "pollen-robotics/microduck-training"
+revision = "64d28ce092253c509b51031ec7ccb53790a00d0d"
+bundles = (
+    "velstand/0045i2si_2749",
+    "microduck_stand/69u48n8l_9750",
+    "velocity2/441tzs6d_3750",
+)
+for bundle in bundles:
+    prefix = f"bundles/{bundle}"
+    meta_path = hf_hub_download(repo, f"{prefix}/bundle.json", revision=revision)
+    meta = json.loads(Path(meta_path).read_text())
+    if meta["id"] != bundle:
+        raise ValueError(f"bundle ID mismatch: {bundle}")
+    name = meta["checkpoint_file"]
+    if Path(name).name != name or not name.endswith(".pt"):
+        raise ValueError(f"invalid checkpoint filename: {bundle}")
+    checkpoint = Path(hf_hub_download(repo, f"{prefix}/{name}", revision=revision))
+    with checkpoint.open("rb") as stream:
+        actual = hashlib.file_digest(stream, "sha256").hexdigest()
+    if actual != meta["checkpoint_sha256"]:
+        raise ValueError(f"hash mismatch: {bundle}")
+    if bundle == bundles[0]:
+        if actual != "2c185f1e6982a0a43d41403239bc0c5b0a9d654e4840d25572200c16abe2aa6b":
+            raise ValueError("student differs from this guide's pinned checkpoint")
+    for filename in ("README.md", "wandb_config.yaml"):
+        hf_hub_download(repo, f"{prefix}/{filename}", revision=revision)
+    if meta["code"].get("uncommitted_diff"):
+        hf_hub_download(repo, f"{prefix}/uncommitted.diff", revision=revision)
+    print(f"verified {bundle} {actual}")
+PY
+```
+
+看到三行 `verified`，说明三个模型都已下载并通过文件校验。
+
+然后打开当前训练目录下的 `src/mjlab_microduck/tasks/distill.py`，找到 `default_bc_cfg()`，
+把下面四个已有配置项改成这些值：
+
+```python
+"hf_checkpoint": "hf://pollen-robotics/microduck-training@64d28ce092253c509b51031ec7ccb53790a00d0d/bundles/microduck_stand/69u48n8l_9750",
+"anchor_hf_checkpoint": "hf://pollen-robotics/microduck-training@64d28ce092253c509b51031ec7ccb53790a00d0d/bundles/velocity2/441tzs6d_3750",
+"wandb_run_path": None,
+"anchor_wandb_run_path": None,
+```
+
+前两项指定刚下载的教师；后两项关闭 W&B 下载入口，这个练习不需要 W&B 账号。
+`checkpoint_path` 和 `anchor_checkpoint_path` 也保持 `None`，以便使用上述下载地址。
+
+改完后检查配置和训练命令是否可用：
+
+```bash
+git diff --check
+git diff -- src/mjlab_microduck/tasks/distill.py
 uv run train Mjlab-VelStand-Rough-Backlash-MicroDuck --help
-uv run wandb login
 ```
 
-### 阶段 A：训练起身
+`git diff` 应只显示刚修改的四个配置项，最后一条命令应显示训练程序的帮助。
 
-上游这个阶段使用 `333ef7b`，只有关节遮蔽与更广的初始姿态，还没有阶段 B 的转向映射。
-使用对应提交，便于单独观察这些起身设置带来的变化。
+## 3. 启动训练 {#training}
+
+先用 **64 个并行环境、5 次 PPO 更新**试跑。PPO 是这里使用的强化学习算法；
+这次短跑用来检查加载、训练和保存是否正常。显卡空闲时执行：
 
 ```bash
-git checkout --detach 333ef7b03c0463bdebfcd6e2be0592de76c2bbcc
-uv sync --frozen
 env -u MICRODUCK_WARM_START uv run train Mjlab-VelStand-Rough-Backlash-MicroDuck \
-  --env.scene.num-envs 4096 --agent.resume True \
-  --wandb-run-path pollen-robotics/mjlab_microduck/j4i6yoq2 \
-  --wandb-checkpoint-name model_1250.pt \
-  --agent.max_iterations 1500
+  --init-checkpoint hf://pollen-robotics/microduck-training@64d28ce092253c509b51031ec7ccb53790a00d0d/bundles/velstand/0045i2si_2749 \
+  --env.scene.num-envs 64 --agent.max-iterations 5 \
+  --agent.seed 20261030 --agent.logger tensorboard \
+  --agent.run-name hub-smoke --agent.save-interval 1
 ```
 
-这是上游的参考预算，不是显卡最低要求或耗时承诺。第一次应先降低环境数和迭代预算检查加载、
-BC 教师与保存流程；小规模检查通过不等于复现了上表成绩。
-上游这次 run 最后到 2749，但选用的是 **1750**：最新文件不一定最好。
+第一次运行先用这些设置：
 
-### 阶段 B：训练转向
+- **64 个并行环境**：同时让 64 只鸭子练习，显存不足时减到 32。
+- **5 次更新，每次保存**：尽早检查流程，结束后就有模型可以回放。
+- **本机日志**：`tensorboard` 把日志留在当前电脑，后续可以比较训练曲线。
+- **固定随机种子**：`20261030` 用于记录本次随机设置，方便之后做对照。
 
-前一训练进程退出后才能切换源码。此阶段对应 `3750776`，增加教师转向映射与精细转向奖励：
+命令开头的 `env -u MICRODUCK_WARM_START` 用来保留已有的训练轮数和课程进度。
+使用 `--init-checkpoint` 时，保持这条命令的写法即可，无需再添加 `--agent.resume` 或 `--wandb-run-path`。
 
-下面的示例读取上游的阶段 A 检查点。**要接自己的阶段 A，先替换命令中的 run 与 checkpoint，**
-不要直接把示例当成自己上一轮的续训。
+## 4. 找到保存的模型 {#results}
 
-```bash
-git checkout --detach 3750776761ecfaa5671b36972087cafba45b8527
-uv sync --frozen
-env -u MICRODUCK_WARM_START uv run train Mjlab-VelStand-Rough-Backlash-MicroDuck \
-  --env.scene.num-envs 4096 --agent.resume True \
-  --wandb-run-path pollen-robotics/mjlab_microduck/qz5g3bwi \
-  --wandb-checkpoint-name model_1750.pt \
-  --agent.max_iterations 1000
-```
+程序结束后，打开 `logs/rsl_rl/velstand/<时间戳>_hub-smoke/`，确认有这三个结果：
 
-这两段命令使用的是上游实验文件。接着训练自己的阶段 A 模型时，
-把第二段的 run 和 checkpoint 换成自己选出的文件，并为新模型单独命名。
+1. `params/env.yaml` 和 `params/agent.yaml`：本次环境与训练参数。
+2. 新的 `model_*.pt`：本次保存的模型。
+3. 训练日志：没有 NaN、显存不足、教师模型加载失败等错误，课程进度也没有意外归零。
 
-两个阶段都是普通 resume：保留步数与课程进度，继续微调。
-因此命令显式移除 `MICRODUCK_WARM_START`，避免继承终端里旧的 `=1` 设置而把课程清零。
-不要把这个环境变量和源码中保留的 `WARM_START=True` 配置常量混淆。
-计数行为见[上游加载补丁](https://github.com/pollen-robotics/microduck_rl/blob/b02fdea4902c2b93b7d34a83a6f05da4ececb7d3/src/mjlab_microduck/tasks/mdp.py)。
+五次更新能让你检查训练流程，动作是否变好要在回放里看。
+从刚才的新目录里选一个保存的 `model_*.pt`，记下它的绝对路径。
+`.pt` 保存训练状态，继续训练时用它；下一步导出的 `.onnx` 用于运行学到的动作。
 
-::::
+## 5. 导出 ONNX 模型 {#export}
 
-## 5. 检查动作并导出模型 {#evaluation}
-
-建议分开记录起身、转向和行走：先用开发集选检查点，再用独立进程与新种子评估。
-按下表设置测试项目；自动统计需要另行准备评估脚本。
-
-| 检查 | 保持一致的条件 | 应保存的结果 |
-| --- | --- | --- |
-| 起身 | 两个模型使用相同姿态族、关节随机化、模型和时长 | 成功/总数、卡住率、起身耗时、再次摔倒 |
-| 转向 | 正负指令分别测，区分原地与行走 | 实际角速度、误差、摔倒数；不要只报存活样本 |
-| 直行 | 相同速度指令、摩擦与执行器参数 | 实际速度、左右漂移、摔倒数 |
-| 平顺性 | 相同采样率与统计区间 | 身体角速度、冲击、恢复后的连续原速视频 |
-
-起身完成的高度/倾角阈值、持续站稳时间、超时与分母必须先固定，再比较模型。
-两个版本使用同一判定标准；同样的比较方法也用于[连续翻滚验收](../isaac/roll-validation)。
-
-::: info 自动评估脚本尚未公开
-上游记录提到的 `claude_experiments/velstand_rise_battery.py`、`velstand_yaw_probe.py`
-等脚本不在所选源码中。复现官方统计需要取得这些脚本，或自行实现并说明相同的评估条件。
-:::
-
-导出自己的已选检查点时，使用[上游导出器](https://github.com/pollen-robotics/microduck_rl/blob/b02fdea4902c2b93b7d34a83a6f05da4ececb7d3/src/mjlab_microduck/export.py)，
-让观测归一化一起进入 ONNX。下面的绝对路径必须换成自己的真实文件；仍在 `reference/microduck_rl-v8/` 执行：
+从自己的训练目录里选一个 `model_*.pt`，把下方第一行换成它的实际绝对路径，再运行：
 
 ```bash
-export_dir="$PWD/../../artifacts/velstand-v8/export-$(date +%Y%m%d-%H%M%S)"
+candidate=/absolute/path/to/your/model_selected.pt
+test -f "$candidate" || exit 1
+export_dir="$PWD/../../artifacts/training-checkpoints/export-$(date +%Y%m%d-%H%M%S)"
 mkdir -p "$export_dir"
 uv run scripts/export.py Mjlab-VelStand-Rough-Backlash-MicroDuck \
-  --checkpoint-file /absolute/path/to/model_selected.pt \
-  --onnx-file "$export_dir/velstand.onnx"
-sha256sum "$export_dir/velstand.onnx"
+  --checkpoint-file "$candidate" --num-envs 1 --onnx-file "$export_dir/velstand-candidate.onnx"
+sha256sum "$candidate" "$export_dir/velstand-candidate.onnx"
 ```
 
-每轮保留源码 SHA、`uv.lock`、输入/教师/输出检查点哈希、环境与奖励配置、种子、原始日志、
-独立评估报告及原速录像，方便其他读者复现实验和调参过程。
-过程放 `work/velstand-v8/`，测试证据和导出候选放 `artifacts/velstand-v8/`；
-整理完成的教程配套包再进入 `output/`，不要覆盖历史案例。
+看到 `Written ...velstand-candidate.onnx` 后，导出完成。
+文件放在本项目 `artifacts/training-checkpoints/` 下的新目录中，已经包含模型需要的观测归一化参数。
+保留这个终端，下一步还会用到 `export_dir`。
 
-## 6. 在 Isaac 中使用前的检查 {#adoption}
+## 6. 在仿真里试动作 {#evaluation}
 
-先完成 MuJoCo 的同条件对照，再单独检查 Isaac 的观测顺序、动作缩放、执行器差异、
-行走/起身和其他动作切换。控制维度相同，不代表两个引擎下的行为已经一致。
+先生成一份回放场景，使用训练任务中的全碰撞机器人和关节齿隙。仍在训练目录执行：
 
-本章介绍的起身与转向模型先在 MuJoCo 中测试。Isaac 游乐场继续使用已配套的模型与控制参数；来源见[模型与源码版本](../reference/upstream-alignment)。
+```bash
+python3 - <<'PY'
+from pathlib import Path
+import xml.etree.ElementTree as ET
 
-<div class="md-page-complete">
-  <strong>下一步：加载模型，开始训练</strong>
-  <p>第 17 章按环境准备、模型下载、训练、检查结果和导出的顺序，带你完成一次小规模续训。</p>
-</div>
+robot_dir = Path("src/mjlab_microduck/robot/microduck")
+scene = ET.parse(robot_dir / "scene_allcollisions.xml").getroot()
+scene.find("include").set("file", "robot_allcollisions_backlash.xml")
+for keyframe in scene.findall("keyframe"):
+    scene.remove(keyframe)
+target = robot_dir / "scene_training_playback.xml"
+content = ET.tostring(scene, encoding="unicode") + "\n"
+if target.exists() and target.read_text() != content:
+    raise SystemExit(f"Keep your existing scene and inspect it first: {target}")
+target.write_text(content)
+print(target)
+PY
+```
+
+看到 `scene_training_playback.xml` 的路径后，打开仿真窗口：
+
+```bash
+uv run scripts/infer_policy.py \
+  --scene src/mjlab_microduck/robot/microduck/scene_training_playback.xml \
+  --walking "$export_dir/velstand-candidate.onnx" \
+  --new-cmd-obs --action-scale 1.0
+```
+
+`scene_training_playback.xml` 包含关节齿隙，`--new-cmd-obs` 使用这个模型需要的指令格式。
+第一次回放保持这些参数和默认执行器设置。
+
+**看着仿真窗口，把键盘焦点放回启动它的终端。** 依次做下面的操作，每次换动作前先按空格：
+
+1. **先看站立。** 不按键，观察约 10 秒。看鸭子能否站住，身体有没有持续抖动。
+2. **再试前进。** 按 ↑ 前进，按空格停止。看它是否向前走，停下后能否站稳。
+3. **试左右转向。** 按 A 左转，空格停止，再按 E 右转。看两个方向是否都能转，转完能否停稳。
+4. **试一次扰动。** 先按空格，再按一次 P。看它能否保持平衡，摔倒后是否尝试起身。
+5. **结束回放。** 把焦点留在终端，按 Q 退出。
+
+P 的方向是随机的。要看起身动作，需要观察实际摔倒后的过程；不要连续按 P，让鸭子有时间完成动作。
+记下站立、左右转向、起身分别出现了什么问题。
+
+加载、训练、导出和回放都能完成后，进入[第 17 章：用现成模型继续训练](./training-checkpoints)。
+下一章以“转向不明显”为例，只改一项奖励，训练一小段，再与修改前的模型比较。
+
+## 常见问题 {#troubleshooting}
+
+- **不认识 `--init-checkpoint`**：检查是否在第 1 步创建的训练目录中，源码提交号是否正确。
+- **要求登录 W&B**：检查第 2 步两个教师的 W&B 项是否都为 `None`。
+- **显存不足**：将并行环境数从 64 减到 32，再试一次。
+- **日志出现 NaN**：停下这次试跑，检查是否修改过默认奖励、动作缩放或模型文件。
+- **回放按键没反应**：将焦点放回启动仿真的终端。
+
+::: details 源码、模型来源与使用范围
+
+本章使用 [Pollen Robotics 的训练源码](https://github.com/pollen-robotics/microduck_rl/tree/bae39f5900b318f7e87fc485c30a31213cfa14eb)
+和[公开训练检查点](https://huggingface.co/pollen-robotics/microduck-training/tree/64d28ce092253c509b51031ec7ccb53790a00d0d)。命令中固定了下载版本。
+这份 VelStand 检查点用于仿真续训练习；它对应的实验权重曾因真机表现不佳被替换。
+本练习不会改动前面章节使用的默认策略。分享模型前请查看[许可说明](../project/licensing)；官方训练模型库尚未明确声明权重的再分发许可。
+
+:::

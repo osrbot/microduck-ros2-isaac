@@ -4,7 +4,7 @@
 先跑 5 次更新，检查模型能否保存和回放，再增加训练轮数。
 
 <div class="md-tutorial-meta" role="list" aria-label="本页概览">
-  <div role="listitem"><span>流水线检查</span><strong>约 10–30 分钟</strong></div>
+  <div role="listitem"><span>短训练检查</span><strong>约 10–30 分钟</strong></div>
   <div role="listitem"><span>正式训练</span><strong>数小时起，视 GPU 而定</strong></div>
   <div role="listitem"><span>需要环境</span><strong>Isaac Sim + Isaac Lab</strong></div>
   <div role="listitem"><span>最终产物</span><strong>checkpoint、曲线和回放图</strong></div>
@@ -14,22 +14,12 @@
   <strong>走完这页，你会亲手完成</strong>
   <ul>
     <li>启动 <code>Isaac-MicroDuck-Velocity-Flat-v0</code> 原生任务；</li>
-    <li>跑完 5 个 iteration，并确认 checkpoint 已保存；</li>
+    <li>跑完 5 次更新，并确认 checkpoint 已保存；</li>
     <li>用 TensorBoard 查看奖励和训练曲线；</li>
     <li>重新加载最新 checkpoint，产出 JSON 报告和回放截图；</li>
     <li>结合奖励曲线和回放动作，判断是否继续训练。</li>
   </ul>
 </div>
-
-## 操作顺序
-
-| 阶段 | 你要做什么 | 过关标准 |
-| --- | --- | --- |
-| 1. 环境预检 | 确认 GPU 与 Isaac Lab 启动器 | `nvidia-smi` 正常，`isaaclab.sh` 可执行 |
-| 2. 短训练 | 64 环境、5 iteration | 输出 `MICRODUCK_TRAIN_STAGE=complete` |
-| 3. 查看产物 | 找到新 run 目录 | 有 `model_final.pt` 和 `training_summary.json` |
-| 4. 正式实验 | 增加环境数与轮数 | 曲线稳定，摔倒率下降，动作不靠抖动刷分 |
-| 5. 回放验收 | 加载 checkpoint 跑 200 步 | JSON、截图生成，亲眼确认动作 |
 
 <div class="md-terminal-map" role="list" aria-label="终端分工">
   <div role="listitem"><strong>终端 A</strong><p>训练进程。正式训练时一直保留，用来观察 stage 和错误。</p></div>
@@ -51,7 +41,7 @@
 ```bash
 export ISAACLAB_DIR=/path/to/IsaacLab
 nvidia-smi
-test -x "$ISAACLAB_DIR/isaaclab.sh" && echo "Isaac Lab launcher: OK"
+test -x "${ISAACLAB_DIR:-$HOME/rlgpu_ws/IsaacLab}/isaaclab.sh" && echo "Isaac Lab launcher: OK"
 ```
 
 如果 Isaac Lab 正好位于 `~/rlgpu_ws/IsaacLab`，可以省略 `export`，脚本会使用默认路径。多 GPU 主机
@@ -59,7 +49,7 @@ test -x "$ISAACLAB_DIR/isaaclab.sh" && echo "Isaac Lab launcher: OK"
 
 <div class="md-checkpoint">
   <strong>预检通过再开训练</strong>
-  <p>GPU 能被驱动识别，并且终端打印 <code>Isaac Lab launcher: OK</code>。这一步失败时，训练脚本只会更晚报同一个问题。</p>
+  <p>GPU 能被驱动识别，并且终端打印 <code>Isaac Lab launcher: OK</code>。路径检查失败时，修正 <code>ISAACLAB_DIR</code> 后再试。</p>
 </div>
 
 <div class="md-step-kicker"><strong>终端 A · 先跑 5 轮</strong></div>
@@ -73,7 +63,7 @@ test -x "$ISAACLAB_DIR/isaaclab.sh" && echo "Isaac Lab launcher: OK"
 按 <kbd>Enter</kbd> 后提示符不会返回。终端还在持续输出、GPU 仍有占用时，不要再次执行训练命令。
 第一次创建 64 个环境可能在某个阶段停留几分钟，先看 stage 有没有继续推进。
 
-脚本默认创建 64 个并行环境、训练 5 个 iteration。启动阶段会比较慢，终端依次出现这些标记：
+脚本默认创建 64 个并行环境、训练 5 次更新。启动阶段会比较慢，终端依次出现这些标记：
 
 ```text
 MICRODUCK_TRAIN_STAGE=creating_environment
@@ -84,12 +74,10 @@ MICRODUCK_TRAIN_STAGE=saving
 MICRODUCK_TRAIN_STAGE=complete
 ```
 
-中间还会打印左右脚 contact sensor 的绑定信息和 PPO iteration 表格。最后一行到达 `complete` 才算
-脚本完整结束；只看到 Isaac 窗口打开不算训练成功。
+中间会打印左右脚接触传感器信息和每次 PPO 更新的数据。等到 `complete` 出现后，再检查保存的模型。
 
-::: warning 5 轮不会教会鸭子走路
-这一步只验证“任务注册 → 多环境仿真 → PPO 更新 → checkpoint 保存”。姿态笨拙、奖励很低都不意外。
-正式训练后，再通过回放检查步态。
+::: tip 先确认训练流程跑通
+这 5 次更新用来检查环境、PPO 更新和模型保存。动作通常还不稳定，后面会增加训练轮数并回放检查步态。
 :::
 
 显存紧张时，可以先用本项目已经跑过的最小配置检查一次：
@@ -102,7 +90,7 @@ MICRODUCK_TRAIN_ITERATIONS=1 \
 
 <div class="md-checkpoint">
   <strong>训练进程这一关通过</strong>
-  <p>终端没有 traceback，并以 <code>MICRODUCK_TRAIN_STAGE=complete</code> 收尾。若进程被杀、显存不足或停在 saving 之前，都不能算完成。</p>
+  <p>终端没有 traceback，并以 <code>MICRODUCK_TRAIN_STAGE=complete</code> 收尾。若提前退出，先查看最后一段错误日志；显存不足时降低环境数后重试。</p>
 </div>
 
 <div class="md-step-kicker"><strong>终端 A · 检查文件</strong></div>
@@ -135,7 +123,7 @@ params/agent.yaml
 
 <div class="md-checkpoint">
   <strong>文件这一关通过</strong>
-  <p><code>model_final.pt</code> 与 <code>training_summary.json</code> 位于同一个新 run 目录，而且文件不是空的。现在才值得增加训练预算。</p>
+  <p><code>model_final.pt</code> 与 <code>training_summary.json</code> 位于同一个新 run 目录，而且文件不是空的。确认保存成功后，再增加环境数和训练轮数。</p>
 </div>
 
 <div class="md-step-kicker"><strong>终端 A + 终端 B</strong></div>
@@ -164,10 +152,10 @@ Ubuntu 电脑的浏览器。TensorBoard 会一直运行；看完后回到终端 
 打开 TensorBoard 给出的本地地址，重点看：
 
 - 总奖励是否在较长区间内上升，而不是偶尔尖峰；
-- episode length 是否增加，摔倒和 reset 是否减少；
+- 每次回合的持续时间是否增加，摔倒和重置是否减少；
 - 速度跟踪项是否改善；
-- action-rate 惩罚是否失控；
-- 不同 seed 或不同 run 的趋势是否一致。
+- 相邻动作变化的惩罚是否明显增大；
+- 不同随机种子或多次训练的趋势是否一致。
 
 如果显存不足，先降低 `MICRODUCK_TRAIN_ENVS`；如果 reward 上升但姿态越来越抖，别继续堆 iteration，
 先回放策略并检查 reward 是否鼓励了错误动作。
@@ -218,8 +206,8 @@ MICRODUCK_PLAY_STEPS=1000 ./scripts/play_isaac_velocity.sh
 这两种回放一次只选一种。GUI 还开着时先等它结束，或在终端按 <kbd>Ctrl</kbd>+<kbd>C</kbd> 后再换命令，
 不要同时开两个 Isaac 回放抢显卡。
 
-回放会检查观测、动作和奖励是否为有限值，左右脚 contact sensor 是否连接，以及截图是否成功写入。
-它不会自动导出 ONNX，也不会自动判断步态好不好；最后一关仍然要靠你看连续运动。
+回放脚本检查数值是否正常、左右脚接触传感器是否连接，并保存截图。
+请同时观察连续动作：能否前进、是否频繁摔倒、关节是否明显抖动。
 
 ## 任务包含哪些训练目标
 
@@ -237,8 +225,8 @@ MICRODUCK_PLAY_STEPS=1000 ./scripts/play_isaac_velocity.sh
 接下来的[连续翻滚实战](./continuous-roll)使用独立的翻滚训练配置，讲解从策略热启动到奖励调试、选模和录制的完整过程。
 
 ::: tip 进阶：MuJoCo 模型训练
-[第 16 章](../guide/velstand-v8)介绍起身和转向的训练方法，
-[第 17 章](../guide/training-checkpoints)教你下载现成模型并继续训练。
+[第 16 章](../guide/velstand-v8)带你下载模型、训练和回放，
+[第 17 章](../guide/training-checkpoints)接着讲调参和动作对比。
 这两章使用 MuJoCo/mjlab，环境和模型与本页的 Isaac Lab 任务不同。
 :::
 
@@ -248,7 +236,7 @@ MICRODUCK_PLAY_STEPS=1000 ./scripts/play_isaac_velocity.sh
 | --- | --- |
 | `Isaac Lab launcher not found` | 检查 `ISAACLAB_DIR`，确认目录里有可执行的 `isaaclab.sh` |
 | CUDA out of memory | 先把 `MICRODUCK_TRAIN_ENVS` 降到 16 或 64 |
-| 训练有 iteration，但没有 checkpoint | 确认是否到达 `saving` 和 `complete`，不要把中断当完成 |
+| 训练有 iteration，但没有 checkpoint | 查看保存阶段的错误日志，确认出现 `saving` 和 `complete` |
 | TensorBoard 没有曲线 | 检查 logdir 是否指向 `microduck_velocity_flat`，并刷新 run |
 | 回放提示没有 `model_final.pt` | 训练尚未完整保存，或 `--checkpoint` 路径写错 |
 | 奖励上升但动作很抖 | 回放连续动作，检查 action-rate 与任务 reward，不要只继续加轮数 |

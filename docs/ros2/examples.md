@@ -22,12 +22,9 @@ the duck in Isaac Sim. The examples save you from typing long chains of
 
 ## Pick an example
 
-| Goal | Entry point | Isaac Sim required |
-| --- | --- | --- |
-| Inspect the model and move all 14 joints | `view_microduck.launch.py use_gui:=true` | No |
-| Play a nod, head turn, and stepping animation | `rviz_motion_demo.launch.py` | No |
-| Walk, turn, kick, touch the floor, sit, and stand automatically | `isaac_showcase.launch.py` | Yes |
-| Drive the playground from the keyboard | `microduck_teleop` | Yes |
+1. **Joint animation:** nod, turn the head, and step in RViz using ROS 2 alone.
+2. **Automatic motions:** start Isaac, then use ROS 2 to run walking, turning, kicking, and sitting.
+3. **Keyboard control:** stop the automatic sequence and take control of the same duck.
 
 <div class="md-command-steps">
   <strong>Start in terminal A</strong>
@@ -66,17 +63,28 @@ connections.
 
 <figure class="md-doc-figure">
   <div class="md-doc-image-stage"><img src="/images/ros2-rviz-motion-demo.webp" alt="MicroDuck lifting one leg during the ROS 2 RViz motion example" width="1400" height="900" loading="lazy"></div>
-  <figcaption><strong>A real frame from the example.</strong> The right leg is raised while the left foot supports the pose; RobotModel and TF are both healthy.</figcaption>
+  <figcaption><strong>A stepping pose.</strong>The right leg is raised; RobotModel and TF show no errors.</figcaption>
 </figure>
 
 To change routines, press <kbd>Ctrl</kbd>+<kbd>C</kbd>, wait for the current launch
-to exit, and run **one** command below. Do not paste all three at once; the first
-launch blocks until it is stopped.
+to exit, and run **one** command below.
+
+Nod and turn the head:
 
 ```bash
 ros2 launch microduck_examples rviz_motion_demo.launch.py routine:=hello
+```
+
+Play the stepping animation at 1.5× speed:
+
+```bash
 ros2 launch microduck_examples rviz_motion_demo.launch.py \
   routine:=walk speed:=1.5
+```
+
+Play once, then return to the home pose:
+
+```bash
 ros2 launch microduck_examples rviz_motion_demo.launch.py repeat:=false
 ```
 
@@ -134,22 +142,39 @@ state.
 To try a shorter sequence, stop the current one in terminal B with
 <kbd>Ctrl</kbd>+<kbd>C</kbd>, then run **one** command below:
 
+Walk, turn, and sidestep:
+
 ```bash
 ros2 launch microduck_examples isaac_showcase.launch.py sequence:=walk
+```
+
+Try head motions, kicks, floor touches, sitting, and rolling:
+
+```bash
 ros2 launch microduck_examples isaac_showcase.launch.py sequence:=skills
+```
+
+Run the full sequence at 0.5× speed:
+
+```bash
 ros2 launch microduck_examples isaac_showcase.launch.py \
   sequence:=showcase speed:=0.5
 ```
 
-Use `speed` between `0.0` and `1.0` to slow the sequence down. Values above
-`1.0` are rejected because the learned kick, floor-touch, sit, and stand policies have
-fixed real-time durations. If telemetry does not arrive within 30 seconds, the
+Use `0 < speed ≤ 1` to adjust the sequence speed. Kicks, floor touches, and
+sitting motions need fixed execution times, so `1.0` is the maximum. If telemetry does not arrive within 30 seconds, the
 example exits with an error. Check that Isaac is still running.
 
 ## Example 3: grab the keyboard
 
-With Isaac and the bridge running, press
-<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>N</kbd> to open terminal C:
+Keep Isaac running in terminal A. Press <kbd>Ctrl</kbd>+<kbd>C</kbd> in terminal B
+to stop the automatic sequence. After it exits, start just the bridge and RViz:
+
+```bash
+ros2 launch microduck_control_bridge isaac_playground.launch.py
+```
+
+Open terminal C, enter the repository root, and start keyboard control:
 
 ```bash
 source /opt/ros/jazzy/setup.bash
@@ -157,21 +182,47 @@ source ros2_ws/install/setup.bash
 ros2 run microduck_control_bridge microduck_teleop
 ```
 
-Use `W/S` to move, `A/D` to turn, `Q/E` to sidestep, `Y` to sit or stand,
-`G` to touch the floor, `K/M` to kick, `R` to roll, `X` to stop, and `0` to reset.
+Common controls:
+
+| Key | Action |
+| --- | --- |
+| `W / S` | Forward / backward |
+| `A / D` | Turn left / right |
+| `Q / E` | Sidestep left / right |
+| `Y` | Sit / rise |
+| `G` | Touch the floor |
+| `K / M` | Kick left / right |
+| `R` | Roll forward |
+| `X` | Stop |
+| `0` | Reset |
 
 ## Watch and save the ROS topics
 
-While either Isaac example is running, open another terminal. Each command
-below streams output, so run **one at a time**. Press <kbd>Ctrl</kbd>+<kbd>C</kbd>
-before trying the next:
+While either Isaac example is running, open another terminal and enter the
+repository root. Load the ROS environment first:
 
 ```bash
 source /opt/ros/jazzy/setup.bash
 source ros2_ws/install/setup.bash
+```
 
+Choose one check below. Press <kbd>Ctrl</kbd>+<kbd>C</kbd> when finished before trying another.
+
+Check the joint-message rate:
+
+```bash
 ros2 topic hz /joint_states
+```
+
+Watch the active policy:
+
+```bash
 ros2 topic echo /microduck/policy_state
+```
+
+Watch the body pose:
+
+```bash
 ros2 run tf2_ros tf2_echo world base_link
 ```
 

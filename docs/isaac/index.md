@@ -72,7 +72,7 @@ full path or browse from the repository folder.
 
 ## What you should see
 
-- MicroDuck appears as one complete robot rather than loose mesh files.
+- MicroDuck appears with all parts connected.
 - The Stage tree contains the robot body and its joints.
 - The head, body, legs, and feet are visible.
 - Pressing **Play** does not immediately remove or explode the robot.
@@ -90,7 +90,7 @@ while assets load; a red asset error, detached body, or disappearance after
 
 <div class="md-checkpoint">
   <strong>The model looks good!</strong>
-  <p>The stage hierarchy, appearance, and articulation are intact after <strong>Play</strong>. No policy or training has run yet.</p>
+  <p>The Stage tree contains the body and joints, and the model remains intact after <strong>Play</strong>.</p>
 </div>
 
 Opening the stage is enough for viewing and screenshots. Follow the next page
@@ -105,9 +105,9 @@ to run one walking policy before you open the multi-skill playground.
 
 
 ::: details Model and policy sources
-The bundled USD below retains the historical validated source. October's new
-`robot_groundcontact.xml` conversion is a separate candidate, not an automatic
-replacement. See [upstream alignment](../reference/upstream-alignment).
+This page uses the USD in `assets/isaac/robot_allcollisions/`. See
+[model and source versions](../reference/upstream-alignment) for its source
+model and conversion record.
 :::
 
 <div class="md-page-complete">

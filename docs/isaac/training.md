@@ -22,16 +22,6 @@ increase the training budget.
   </ul>
 </div>
 
-## Here is the full path
-
-| Step | What to do | Ready when |
-| --- | --- | --- |
-| 1. Preflight | Check the GPU and Isaac Lab launcher | `nvidia-smi` works and `isaaclab.sh` is executable |
-| 2. Short training | Run 64 environments for 5 iterations | Output reaches `MICRODUCK_TRAIN_STAGE=complete` |
-| 3. Inspect files | Find the new run directory | `model_final.pt` and `training_summary.json` exist |
-| 4. Full experiment | Increase environments and iterations | Stable trends and sensible replayed motion |
-| 5. Replay | Load the checkpoint for 200 steps | JSON and image are saved; motion is inspected |
-
 <div class="md-terminal-map" role="list" aria-label="Terminal roles">
   <div role="listitem"><strong>Terminal A</strong><p>Training process. Keep it visible for stages and errors.</p></div>
   <div role="listitem"><strong>Terminal B</strong><p>TensorBoard, started after training begins.</p></div>
@@ -52,7 +42,7 @@ The native task does not need ONNX Runtime, but it does need working CUDA and Is
 ```bash
 export ISAACLAB_DIR=/path/to/IsaacLab
 nvidia-smi
-test -x "$ISAACLAB_DIR/isaaclab.sh" && echo "Isaac Lab launcher: OK"
+test -x "${ISAACLAB_DIR:-$HOME/rlgpu_ws/IsaacLab}/isaaclab.sh" && echo "Isaac Lab launcher: OK"
 ```
 
 Skip the export when Isaac Lab is at `~/rlgpu_ws/IsaacLab`. Close other Isaac windows before the first run.
@@ -85,11 +75,12 @@ MICRODUCK_TRAIN_STAGE=saving
 MICRODUCK_TRAIN_STAGE=complete
 ```
 
-The run is complete only when the final marker appears. Opening an Isaac window or printing one PPO table is not enough.
+Wait for the `complete` marker, then check the saved model files.
 
-::: warning Five iterations do not teach a gait
-This run checks task registration, simulation, PPO updates, and checkpoint saving. It is a pipeline test, not a trained
-walking policy.
+::: tip Check the training process first
+These five updates check environment setup, PPO updates, and model saving.
+The motion will usually still be unstable. Later, increase the training budget
+and inspect the gait in replay.
 :::
 
 For the smallest configuration already exercised by this project:
@@ -102,7 +93,7 @@ MICRODUCK_TRAIN_ITERATIONS=1 \
 
 <div class="md-checkpoint">
   <strong>The training pipeline looks good!</strong>
-  <p>No traceback occurred, and the run ended with <code>MICRODUCK_TRAIN_STAGE=complete</code>. An OOM or interrupted save is a failed run.</p>
+  <p>No traceback occurred, and the run ended with <code>MICRODUCK_TRAIN_STAGE=complete</code>. If it exits early, read the last error message. Reduce the environment count after an out-of-memory error.</p>
 </div>
 
 <div class="md-step-kicker"><strong>Terminal A · check the files</strong></div>
@@ -212,8 +203,9 @@ Choose one replay form at a time. Wait for the current GUI to exit, or press
 <kbd>Ctrl</kbd>+<kbd>C</kbd> before changing commands. Two Isaac replays should
 not compete for the GPU.
 
-Replay checks finite observations, actions, and rewards, both foot-contact sensors, and image capture. It does not export
-ONNX or automatically grade the gait.
+The replay script checks numerical values and both foot-contact sensors, then
+saves a screenshot. Also watch the continuous motion: does the duck move
+forward, fall frequently, or shake its joints?
 
 ## What does this task learn?
 
@@ -230,8 +222,8 @@ Six body-command slots remain in the 61-value interface, but this task has no bo
 The next [continuous-roll case study](./continuous-roll) uses a separate rolling configuration and covers the full process from warm-starting to reward tuning, checkpoint selection, and recording.
 
 ::: tip Advanced: training MuJoCo models
-[Chapter 16](../guide/velstand-v8) explains recovery and turning training.
-[Chapter 17](../guide/training-checkpoints) shows how to download a trained model and continue training it.
+[Chapter 16](../guide/velstand-v8) covers downloading a model, training, and playback.
+[Chapter 17](../guide/training-checkpoints) continues with tuning and action comparisons.
 These chapters use MuJoCo/mjlab, with a different environment and models from this Isaac Lab task.
 :::
 

@@ -21,12 +21,9 @@
 
 ## 选择例程
 
-| 想做什么 | 运行什么 | 需要 Isaac Sim 吗 |
-| --- | --- | --- |
-| 看完整模型，自己拖 14 个关节 | `view_microduck.launch.py use_gui:=true` | 不需要 |
-| 看鸭子自动点头、摆头、原地踏步 | `rviz_motion_demo.launch.py` | 不需要 |
-| 自动走路、转身、踢球、低头碰地、坐下再起身 | `isaac_showcase.launch.py` | 需要 |
-| 自己用键盘遥控 | `microduck_teleop` | 需要 |
+1. **关节动画：**先让鸭子在 RViz 中点头、摆头和踏步，只需 ROS 2。
+2. **自动动作：**启动 Isaac 后，通过 ROS 2 依次运行行走、转向、踢球和坐起。
+3. **键盘遥控：**停止自动演示，改用键盘控制同一只鸭子。
 
 <div class="md-command-steps">
   <strong>从终端 A 开始</strong>
@@ -68,17 +65,23 @@ ros2 launch microduck_examples rviz_motion_demo.launch.py
 </figure>
 
 想换节目时，先在终端按 <kbd>Ctrl</kbd>+<kbd>C</kbd>，等上一个例程退出，再从下面 **任选一条** 运行。
-不要把三条 launch 一次性全部粘贴：第一条没退出时，后两条不会开始。
+
+只摇头点头：
 
 ```bash
-# 只摇头点头，来打个招呼
 ros2 launch microduck_examples rviz_motion_demo.launch.py routine:=hello
+```
 
-# 只做原地踏步示意，播放速度提高到 1.5 倍
+以 1.5 倍速播放踏步：
+
+```bash
 ros2 launch microduck_examples rviz_motion_demo.launch.py \
   routine:=walk speed:=1.5
+```
 
-# 只播一遍，然后回到默认站姿
+只播一遍，随后回到默认站姿：
+
+```bash
 ros2 launch microduck_examples rviz_motion_demo.launch.py repeat:=false
 ```
 
@@ -132,20 +135,26 @@ RViz 会同时显示 Isaac 返回的 14 个关节和 `world → base_link` 位�
 
 不想一次全演完，可以在终端 B 按 <kbd>Ctrl</kbd>+<kbd>C</kbd> 停止，然后从下面 **任选一条** 短节目：
 
+只走路、转弯和横移：
+
 ```bash
-# 只走路、转弯和横移
 ros2 launch microduck_examples isaac_showcase.launch.py sequence:=walk
+```
 
-# 只玩摆头、踢球、碰地、坐起和前滚
+只运行摆头、踢球、碰地、坐起和前滚：
+
+```bash
 ros2 launch microduck_examples isaac_showcase.launch.py sequence:=skills
+```
 
-# 用 0.5 倍速慢慢看一轮完整节目
+以 0.5 倍速运行完整节目：
+
+```bash
 ros2 launch microduck_examples isaac_showcase.launch.py \
   sequence:=showcase speed:=0.5
 ```
 
-`speed` 可以在 `0.0～1.0` 之间减慢节目。它不能超过 `1.0`，因为踢球、碰地和坐起策略有固定的
-真实执行时间，硬加速只会让下一个命令来得太早。如果 30 秒内收不到 Isaac telemetry，例程会报错
+用 `0 < speed ≤ 1` 调节节目速度。踢球、碰地和坐起需要固定的执行时间，所以最高为 `1.0`。如果 30 秒内收不到 Isaac telemetry，例程会报错
 退出；此时检查 Isaac 是否仍在运行。
 
 <div class="md-checkpoint">
@@ -155,7 +164,13 @@ ros2 launch microduck_examples isaac_showcase.launch.py \
 
 ## 例程三：用键盘遥控
 
-Isaac 和 bridge 已经启动时，再按 <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>N</kbd> 打开终端 C：
+保留终端 A 的 Isaac。在终端 B 按 <kbd>Ctrl</kbd>+<kbd>C</kbd> 停止自动演示，等它退出后，只启动通信桥和 RViz：
+
+```bash
+ros2 launch microduck_control_bridge isaac_playground.launch.py
+```
+
+再打开终端 C，进入仓库根目录，启动键盘遥控：
 
 ```bash
 source /opt/ros/jazzy/setup.bash
@@ -179,15 +194,30 @@ ros2 run microduck_control_bridge microduck_teleop
 
 ## 查看和录制 ROS 2 消息
 
-自动节目或键盘遥控运行时，可以再开一个终端观察。下面三条都是持续输出命令，**一次选一条**；看够后按
-<kbd>Ctrl</kbd>+<kbd>C</kbd> 停止，再换下一条：
+自动节目或键盘遥控运行时，新开终端并进入仓库根目录。先加载 ROS 环境：
 
 ```bash
 source /opt/ros/jazzy/setup.bash
 source ros2_ws/install/setup.bash
+```
 
+下面任选一条观察；看完按 <kbd>Ctrl</kbd>+<kbd>C</kbd>，再换下一条。
+
+查看关节消息频率：
+
+```bash
 ros2 topic hz /joint_states
+```
+
+查看当前策略：
+
+```bash
 ros2 topic echo /microduck/policy_state
+```
+
+查看机身位姿：
+
+```bash
 ros2 run tf2_ros tf2_echo world base_link
 ```
 

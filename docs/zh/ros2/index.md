@@ -107,8 +107,7 @@ ros2 launch microduck_description view_microduck.launch.py use_gui:=true
 3. 再轻轻拖动一个膝关节，确认对应腿部弯曲；
 4. 点击 **Center** 或把滑块归零，让鸭子回到容易辨认的姿态。
 
-滑块会限制在 URDF 关节上下限内，但它只是可视化关节状态，不包含重力和接触。鸭子在 RViz 中摆出
-高难度姿势，不代表物理世界里也站得住。
+滑块的范围对应 URDF 关节限位。这里用来查看关节位置；平衡、重力和接触会在后面的 Isaac 仿真中测试。
 
 <div class="md-result-label">官方界面参考 · Joint State Publisher</div>
 
@@ -146,7 +145,7 @@ position: [0.0, ..., 0.0]
 
 <div class="md-checkpoint">
   <strong>关节状态正常</strong>
-  <p><code>/joint_states</code> 能返回 14 个关节，并且滑块变化会进入消息。拖动滑块时，消息中的关节位置也会变化。</p>
+  <p><code>/joint_states</code> 能返回 14 个关节，拖动滑块后，对应的关节位置数值会变化。</p>
 </div>
 
 ## 可选：调整启动参数

@@ -77,7 +77,7 @@ test -s reference/policies/v7/roulade.onnx
 
 `onnx` 用于读取并拷贝网络权重；`onnxruntime` 用于直接回放原始 ONNX。它们是两个包。
 `setup_isaac_python_env.sh` 只补项目内的 ONNX Runtime；若仍缺 `onnx` 或 RSL-RL，先在当前 Isaac Lab 的 Python 环境补齐对应依赖，再重跑检查。
-不要把系统 Python 的导入成功当作 Isaac Python 的检查结果。
+依赖检查要使用上面的 Isaac Lab 启动器，以确保检查的是训练所用的 Python。
 
 `fetch_upstream.sh` 按 `upstream.lock` 获取固定提交；已有参考仓库有未保存修改时会退出，请先保留自己的修改。
 机器人模型与策略来源见[许可说明](../project/licensing)。
@@ -159,8 +159,7 @@ python3 scripts/run_before_deadline.py \
 ## 5. 流程通过后，再做短段训练
 
 本次使用了 1024 个并行环境。显存较小可以逐档增加，但环境数变化也会改变每轮采样量，学习曲线不必与本例一致。
-下面是**新的短段实验建议**：新开一个最多 300 次更新的训练段，15 分钟内结束。
-它采用已经修正高度的配置，历史第一轮的错误初始化只在复盘页分析。
+下面从原始翻滚策略开始，最多训练 300 次更新，15 分钟内结束。命令已经包含重置高度修正。
 
 ```bash
 MICRODUCK_TRAIN_ENVS=1024 MICRODUCK_TRAIN_ITERATIONS=300 \
@@ -175,7 +174,7 @@ python3 scripts/run_before_deadline.py \
 
 这条命令重新从原始 Actor 开始；若要延续某次训练，必须显式传 `--resume-checkpoint`，具体见[第三轮续训示例](./roll-debugging#direction-training)。
 每保存约 100 次更新就有一个检查点。等训练段结束后，逐个回放候选模型，再决定是否续训。
-不要直接运行未设置轮数的旧版长训包装入口。
+每段训练都保留更新次数和时间上限，方便及时回放检查。
 
 ### 终端 B：边训练边看曲线
 
@@ -202,7 +201,5 @@ tensorboard --logdir work/isaac_training/YOUR_ROLL_TUTORIAL_DIRECTORY
 下一页把这些现象与参数连起来：从控制频率和初始高度开始，再进入奖励与 PPO。
 
 ::: details 模型与策略来源
-10 月更新把热启动权重的下载位置移到 `reference/policies/v7/`，其中 `roulade.onnx` 的 SHA-256 不变
-（`3d60da08fc13f29c1b57f41977aa898132c0d60042100149d8e775affcbca32b`）。
-案例 USD 和已保存结果保留历史来源，见[对齐说明](../reference/upstream-alignment)。
+热启动使用 `reference/policies/v7/roulade.onnx`。具体版本和模型来源见[模型与源码版本](../reference/upstream-alignment)。
 :::

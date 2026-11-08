@@ -22,7 +22,7 @@ standalone, and Isaac Lab 3.0.0 beta 2. The screenshots below are from that run.
 
 <div class="md-command-steps">
   <strong>Put the three windows side by side</strong>
-  <p>Press <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>T</kbd> for terminal A, then press <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>N</kbd> twice for B and C. In each window, run <code>cd /your/path/microduck-ros2-isaac</code>. A, B, and C are labels, not three computers.</p>
+  <p>Press <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>T</kbd> for terminal A, then press <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>N</kbd> twice for B and C. In each window, run <code>cd /your/path/microduck-ros2-isaac</code>. Keep command windows on the left and Isaac and RViz on the right so you can compare them.</p>
 </div>
 
 ::: tip Not enough screen space?
@@ -64,8 +64,7 @@ A clean build ends with something like:
 Summary: 2 packages finished
 ```
 
-Fix build errors here before starting Isaac. Keeping setup and runtime problems
-separate makes both much easier to diagnose.
+Fix any reported build errors and rebuild successfully before starting Isaac.
 
 ## 2. Terminal A: start the Isaac playground
 
@@ -269,17 +268,17 @@ condition, distinguish intentional low postures from an actual fall.
 
 ## 8. Check communication without windows
 
-Run the live ROS → Isaac → ROS check without opening the three windows:
+First close the manually started programs using the next section. Then run
+the automatic check from the repository root:
 
 ```bash
 ./scripts/validate_ros_isaac_e2e.sh
 ```
 
-The check starts and stops its own headless processes. Wait for the prompt to
-return before judging the result. Pressing <kbd>Ctrl</kbd>+<kbd>C</kbd> midway is
-an interrupted check, not a pass.
+The script starts and stops its own headless simulation. Wait for it to finish,
+then check the terminal result and the generated JSON reports.
 
-The script starts the real headless playground, publishes `kick_left` from ROS,
+The script starts the headless playground, publishes `kick_left` from ROS,
 and waits for JointState, policy, upright, and TF messages to return. A passing
 run has all 14 joints, `world → base_link`, a real `kick_left` policy switch,
 and JSON reports below `artifacts/isaac/`.

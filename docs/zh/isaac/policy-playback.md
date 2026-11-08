@@ -64,8 +64,7 @@ export ISAACLAB_DIR=/path/to/IsaacLab
 Isaac Sim 会打开，把 MicroDuck 放到地面上，然后运行行走策略，镜头会跟随机器人。仿真速度可能
 比真实时间慢，终端每五个仿真秒会输出一次进度。
 
-进度行类似 `Rollout progress: sim=5.0/60.0s`。它表示仿真控制循环确实向前走，不要求 wall time 与
-sim time 完全一致。窗口打开后先看四件事：机器人落在地面、关节持续运动、镜头跟随、终端无 traceback。
+进度行如 `Rollout progress: sim=5.0/60.0s`，表示已运行 5 秒仿真。窗口打开后，检查机器人是否落在地面、关节是否持续运动、镜头是否跟随，以及终端是否报错。
 
 <div class="md-result-label">真实运行截图 · 行走策略开始后</div>
 
@@ -76,7 +75,7 @@ sim time 完全一致。窗口打开后先看四件事：机器人落在地面�
 
 <div class="md-checkpoint">
   <strong>行走回放通过</strong>
-  <p>进度能走到 60 秒，关节持续更新，进程正常退出并写入报告。鸭子迈步但轨迹不够直，不等于加载失败；可继续查看轨迹和姿态，判断是否需要调整控制参数。</p>
+  <p>进度能走到 60 秒，关节持续更新，进程正常退出并写入报告。接着观察行进方向和身体姿态，判断动作是否稳定。</p>
 </div>
 
 ## 可选：运行站立策略
@@ -116,8 +115,7 @@ test -s artifacts/isaac/policy_rollout.json \
   && echo "Policy rollout report: OK"
 ```
 
-最后一行打印 `Policy rollout report: OK`，才说明本次报告确实写出来了；没有输出时先检查上一条 headless
-命令是否完整结束，而不是反复执行 `test`。
+看到 `Policy rollout report: OK` 后，可以打开报告检查运行时长和姿态。没有输出时，回看上一条回放命令的日志，检查是否提前退出。
 
 ## 回放时 Isaac Sim 崩溃
 
@@ -145,10 +143,8 @@ export MICRODUCK_ISAAC_ACTIVE_GPU=0
 起身与转向的训练方法见[第 16 章](../guide/velstand-v8)。
 
 ::: details 模型与策略来源
-权重改从 `reference/policies/v7/` 读取。默认行走/站立仍使用 `alpha_walking`/`alpha_stand`，
-其文件与历史基线逐字节一致。仓库自带 USD 仍是历史资产，不是新近验证的 10 月转换结果。
-`velstand.onnx` 可用于显式探测，但其跌倒恢复尚未在本项目 Isaac 适配器中验证。
-详见[对齐与验证边界](../reference/upstream-alignment)。
+本页使用 `reference/policies/v7/` 中的 `alpha_walking.onnx` 和 `alpha_stand.onnx`，
+配合仓库自带 USD。具体版本见[模型与源码版本](../reference/upstream-alignment)。
 :::
 
 <div class="md-page-complete">

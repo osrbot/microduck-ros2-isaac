@@ -9,14 +9,14 @@ Quick answers for the questions that usually come up on a first run.
 - Open the included USD in Isaac Sim.
 - Play released walking and skill policies.
 - Train flat-ground walking in Isaac Lab and practice tuning with the [continuous-roll case study](/isaac/continuous-roll).
-- Try recovery and turning in MuJoCo, or [download a model and continue training](/guide/training-checkpoints).
+- [Train and play recovery and turning motions in MuJoCo](/guide/velstand-v8).
 - Send commands from ROS 2 to the local Isaac playground and see the pose in RViz.
 
 ## What can it not do yet?
 
 - It does not control a physical MicroDuck. There is no `ros2_control`, servo
   driver, calibration, or hardware safety setup here.
-- An Isaac checkpoint cannot go straight onto a real robot.
+- Deploying an Isaac checkpoint to a physical robot requires actuator modeling, a deployment program, and hardware testing.
 - Isaac and MuJoCo do not produce the same path. Their contacts and actuator
   models are different.
 - The physical mouth actuator is not part of the released simulation model or
@@ -36,9 +36,10 @@ is also included. First-time users do not need to convert either model.
 
 ## Can Isaac Sim use the model directly?
 
-Yes. Open the included top-level USD to inspect the model. Use the ready-made
-runners for one-policy playback or the keyboard playground. Training a new
-checkpoint is a separate Isaac Lab route.
+Yes. Open the included top-level USD to inspect the model, then follow
+[policy playback](/isaac/policy-playback) to try walking or open the
+[keyboard playground](/isaac/playground) to switch motions. To train your own
+motion, continue to [training basics](/isaac/training).
 
 ## Why are there 14 joints instead of 15 actuators?
 

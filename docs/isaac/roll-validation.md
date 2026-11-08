@@ -69,7 +69,7 @@ python3 scripts/run_before_deadline.py \
 
 Replay uses a lateral arena half-width of 25 m to leave room for sustained motion; the training baseline uses 1 m.
 Widening the arena affects out-of-bounds resets, so report turns, resets, and lateral displacement together.
-Measure drift separately: staying inside a wide boundary does not by itself show precise direction control.
+Check direction using the lateral-displacement values and the path shown in the video.
 
 ## 3. Which report fields matter most?
 
@@ -122,7 +122,7 @@ Use this order:
 4. Try other starting states to check that an improvement is not limited to one sample.
 
 Multiple seeds, longer replays, and friction or mass changes are follow-up experiments. Save the current settings and results before adding difficulty.
-Training and replay can use different reward configurations. Total rewards from different rounds are not a substitute for these matched replay comparisons.
+Training and replay can use different reward configurations. Choose a model using the turn counts, gaps, and displacement above.
 
 ## 5. Record the selected model in 1080p
 

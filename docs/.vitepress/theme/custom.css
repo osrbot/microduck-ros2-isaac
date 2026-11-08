@@ -1104,8 +1104,16 @@ a.md-route-card:hover {
     display: block;
     width: 100%;
     overflow-x: auto;
-    white-space: nowrap;
+    white-space: normal;
     -webkit-overflow-scrolling: touch;
+  }
+
+  .vp-doc th,
+  .vp-doc td {
+    min-width: 9rem;
+    max-width: 22rem;
+    overflow-wrap: anywhere;
+    vertical-align: top;
   }
 
   .md-home-section {

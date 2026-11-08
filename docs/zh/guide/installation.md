@@ -133,7 +133,7 @@ export ISAACLAB_DIR=/path/to/IsaacLab
 ```
 
 这里的 `/path/to/IsaacLab` 是占位符，必须换成你电脑里的真实目录，例如
-`/home/duck/rlgpu_ws/IsaacLab`；不要把 `path` 四个字母原样照抄。
+`/home/duck/rlgpu_ws/IsaacLab`。
 
 检查显卡和启动器：
 
@@ -155,13 +155,11 @@ test -x "${ISAACLAB_DIR:-$HOME/rlgpu_ws/IsaacLab}/isaaclab.sh" \
 ./scripts/setup_isaac_python_env.sh
 ```
 
-第一条下载 MicroDuck 公开模型和策略，第二条把 ONNX Runtime 放进项目自己的 `work/` 目录。它们不会
-修改你的 Isaac Lab checkout。
-下载脚本需要 Python 3.11 或更新版本（使用 `tomllib`）。源码分别放入
-`reference/microduck_rl/` 和 `reference/microduck_runtime/`；教程使用的官方权重、清单和模型卡
-放入 `reference/policies/v7/`。已有的历史 `reference/microduck/` 目录不改动。
-游乐场使用的历史坐起权重也会下载到 `reference/policies/isaac-legacy/`。
-升级旧工作区前先看[上游对齐说明](../reference/upstream-alignment)。
+第一条下载 MicroDuck 模型和策略，需要 Python 3.11 或更新版本。第二条把 ONNX Runtime
+安装到项目的 `work/isaac_python_pkgs/`，供后续回放脚本使用。
+
+下载的策略保存在 `reference/policies/`，源码保存在 `reference/microduck_rl/` 和
+`reference/microduck_runtime/`。文件版本和旧工作区更新方法见[模型与源码版本](../reference/upstream-alignment)。
 
 检查准备结果：
 

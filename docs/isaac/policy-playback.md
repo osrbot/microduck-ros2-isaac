@@ -79,7 +79,7 @@ the ground, joints continue moving, the camera follows, and no traceback appears
 
 <div class="md-checkpoint">
   <strong>The duck is walking!</strong>
-  <p>Progress reaches 60 simulated seconds and the process exits cleanly with a report. Stepping without perfectly straight tracking is a behavior-quality issue, not a loading failure.</p>
+  <p>Progress reaches 60 simulated seconds and the process exits cleanly with a report. Next, watch the travel direction and body pose to assess stability.</p>
 </div>
 
 ## Optional: run the standing policy
@@ -152,12 +152,9 @@ details matter when modifying the runner, but not for the first playback.
 For recovery and turning training, see [chapter 16](../guide/velstand-v8).
 
 ::: details Model and policy sources
-Weights now come from `reference/policies/v7/`. The default walking/standing
-networks remain `alpha_walking`/`alpha_stand`, which are byte-identical to the
-recorded baseline. The bundled USD is still the historical asset, not a newly
-validated October conversion. `velstand.onnx` is available for an explicit probe;
-its recovery behavior has not been validated in this Isaac adapter.
-See [alignment and validation boundaries](../reference/upstream-alignment).
+This page uses `alpha_walking.onnx` and `alpha_stand.onnx` from
+`reference/policies/v7/`, with the bundled USD. See
+[model and source versions](../reference/upstream-alignment) for the revisions.
 :::
 
 <div class="md-page-complete">

@@ -21,14 +21,12 @@ The rhythm was simple: **short training segment → saved checkpoint → indepen
 
 ## What changed across the three rounds?
 
-| Stage | Main change | Independent replay | Next decision |
-| --- | --- | --- | --- |
-| Initial diagnosis | Check the original ONNX action range and full-turn count | 0 full turns, both with and without action clipping | Redefine progress and keep checking initialization |
-| Round 1 | Reward new net-angle progress and full turns; correct height and widen the arena during replay | 1 environment / 30 s: 17 consecutive turns, 0 resets, about 7.20 m lateral displacement | Put the height correction into training; revisit direction later |
-| Round 2 | Resume training with the corrected starting height | 8 environments / 50 s each: 36–37 consecutive turns, 0 resets, mean lateral displacement about −12.36 m | Continuity meets the target; start constraining direction |
-| Round 3 | Align the rolling axis and strengthen lateral-velocity and off-axis penalties | 8 environments / 50 s each: all 39 consecutive turns, 0 resets, mean absolute lateral displacement about 0.70 m | Select a checkpoint, record it, and package the results |
+- **Initial diagnosis:** the original ONNX completed no full turns with or without clipping. Check the action interface, rewards, and reset first.
+- **Round 1:** change progress rewards, then correct height and widen the arena during replay. One environment ran for 30 seconds: 17 consecutive turns, no resets, and about 7.20 m lateral displacement.
+- **Round 2:** include the height correction in training. Eight environments ran for 50 seconds each: 36–37 consecutive turns, no resets, and mean lateral displacement of about −12.36 m.
+- **Round 3:** add direction constraints. All eight environments completed 39 consecutive turns in 50 seconds, with no resets. Mean absolute lateral displacement fell to about 0.70 m.
 
-Round 1 used a different replay duration and starting state from the later rounds. This table explains the debugging route; compare models again under matching conditions when ranking them.
+Round 1 used a different replay duration and starting state from the later rounds. These records explain the debugging process; compare models again under matching conditions when ranking them.
 The negative value in round 2 indicates lateral direction. Round 3 reports a mean of absolute values so opposite drifts cannot cancel out.
 
 ## Initial diagnosis: angular velocity, but no full turns {#diagnosis}
@@ -84,7 +82,7 @@ We warm-started from the original actor and normalization statistics, kept the m
 - No mass or friction randomization, pushes, or observation noise; a 12-second episode.
 - An initial learning rate of `1e-4`, target KL of `0.005`, and 1024 environments.
 
-These were combined changes in one round. A single result cannot tell us the isolated contribution of each setting.
+These settings changed together in one round; the replay below evaluates their combined effect.
 
 ### Replay exposed a second problem
 
@@ -141,7 +139,7 @@ Net-progress / full-turn weights:    8 / 6 (unchanged)
 
 Starting from round 2 checkpoint 300, this round completed 600 additional updates, with iteration labels 300–899.
 We then selected round 3 checkpoint 600, which had an independent batch evaluation, and named the delivered copy `model_best.pt`.
-Here, “best” identifies the candidate selected under this experiment's criteria; it does not imply every saved checkpoint was evaluated.
+The filename `model_best.pt` refers to the selected checkpoint 600.
 
 ### Resume your own run
 
@@ -162,7 +160,7 @@ python3 scripts/run_before_deadline.py \
 
 Look for `loading_resume_checkpoint`, `MICRODUCK_ROLL_RESUME_SHA256=...`, and a new run directory.
 `--straight-roll` enables the direction rewards. Replay still uses `--full-roll-v2`, because inference needs matching observations, actions, and resets, not the training reward terms.
-Choose checkpoints by replayed behavior. The replay report's total reward is not a direct recalculation of the direction-training objective.
+Compare turn counts, resets, and drift when choosing a checkpoint. Training and replay use different reward terms, so read their total rewards separately.
 
 ## If you get a different result, check in this order
 

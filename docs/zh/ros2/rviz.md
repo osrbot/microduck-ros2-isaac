@@ -2,6 +2,8 @@
 
 本页教你旋转、缩放和平移视角，操作关节滑块，并检查模型缺件或关节不动的问题。
 
+下面命令中的 `/path/to/microduck-ros2-isaac` 要换成你的仓库目录。
+
 <div class="md-tutorial-meta" role="list" aria-label="本页概览">
   <div role="listitem"><span>预计时间</span><strong>8–12 分钟</strong></div>
   <div role="listitem"><span>前置结果</span><strong>RViz 已能启动</strong></div>
@@ -86,7 +88,7 @@ ros2 launch microduck_description view_microduck.launch.py use_gui:=true
 6. 重新 source workspace 后再启动：
 
    ```bash
-   cd ros2_ws
+   cd /path/to/microduck-ros2-isaac/ros2_ws
    source /opt/ros/jazzy/setup.bash
    source install/setup.bash
    ros2 launch microduck_description view_microduck.launch.py use_gui:=true
@@ -102,7 +104,7 @@ ros2 launch microduck_description view_microduck.launch.py use_gui:=true
 source workspace，然后检查关节消息：
 
 ```bash
-cd ros2_ws
+cd /path/to/microduck-ros2-isaac/ros2_ws
 source /opt/ros/jazzy/setup.bash
 source install/setup.bash
 ros2 topic echo /joint_states --once
@@ -114,6 +116,8 @@ ros2 topic echo /joint_states --once
 如果没有消息，重新使用 `use_gui:=true` 启动，并查看 Joint State Publisher 终端的错误。
 
 ## 可选：显示碰撞几何
+
+在运行 launch 的终端按 <kbd>Ctrl</kbd>+<kbd>C</kbd> 停止当前显示，再运行：
 
 ```bash
 ros2 launch microduck_description view_microduck.launch.py \

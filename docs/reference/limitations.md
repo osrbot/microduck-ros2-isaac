@@ -7,8 +7,7 @@ the shorter, plain-language version is in the [FAQ](/faq).
 
 The repository now includes a native flat-velocity Isaac Lab task with rewards,
 resets, training noise, curriculum, environment replication, and RSL-RL PPO.
-It is an independent teaching and experimentation implementation, not the full
-upstream `microduck_rl` task family or BAM actuator model.
+The MuJoCo `microduck_rl` package offers additional tasks and a more detailed BAM actuator model.
 
 The runner approximates actuation with implicit PD: 0.55 N·m/rad stiffness,
 0.053 N·m·s/rad damping, and a 0.96 N·m effort limit. Upstream models BAM XL330
@@ -17,8 +16,8 @@ electrical, friction, saturation, battery, and delay behavior in more detail.
 ## Behavior differs between simulation engines
 
 Both engines remain upright in the recorded scenarios, but displacement and
-lateral drift differ materially. Do not use current Isaac trajectories or
-rewards as a numerical replacement for upstream MuJoCo results.
+lateral drift differ. Compare training results within the same engine using
+the same commands and duration.
 
 ## The ROS bridge controls simulation only
 
@@ -38,15 +37,15 @@ does not define its geometry, inertia, limits, or policy behavior.
 ## Collision filtering is simplified
 
 Isaac's importer drops MJCF collision bitmasks. The one source
-`self_collision_only` sensor mesh is disabled from general collision. Exact
-selective self-collision parity would require validated PhysX collision groups.
+`self_collision_only` sensor mesh is disabled from general collision. To control self-collision between individual body pairs, configure and test
+PhysX collision groups.
 
 ## GPU and desktop compatibility
 
-The wrapper mitigates duplicate NVIDIA ICD manifests for project launches; it
-does not repair the host driver installation. Launching Isaac another way may
-still reproduce the GPU failure. The detailed ROS visual model can also be
-limited by remote-desktop encoding at 4K despite a 15 FPS cap.
+Launch Isaac through the project scripts: they select one NVIDIA ICD so the
+same GPU is not detected twice. The ROS visual model has about 797,000
+triangles; encoding speed and network bandwidth can also affect frame rates
+on a 4K remote desktop.
 
 ## Model redistribution has separate terms
 

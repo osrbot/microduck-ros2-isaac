@@ -13,20 +13,20 @@ PAGES = [
     ROOT / "docs" / locale / "guide/velstand-v8.md"
     for locale in ("", "zh")
 ]
-SOURCE_SHA = "b02fdea4902c2b93b7d34a83a6f05da4ececb7d3"
-POLICY_SHA = "665ae4eb20bfe13bca1ef4ea6d4bb6b4a096e448"
-WEIGHT_SHA256 = "2fc7f8ee6acd7d0d3f66a99927b5d5a56589aeed02ec714de329b252d5ccf492"
+SOURCE_SHA = "bae39f5900b318f7e87fc485c30a31213cfa14eb"
+TRAINING_REVISION = "64d28ce092253c509b51031ec7ccb53790a00d0d"
+WEIGHT_SHA256 = "2c185f1e6982a0a43d41403239bc0c5b0a9d654e4840d25572200c16abe2aa6b"
 
 
 class VelStandV8DocsTests(unittest.TestCase):
     def test_translations_keep_commands_and_anchors_identical(self):
         texts = [path.read_text() for path in PAGES]
         blocks = [re.findall(r"```bash\n(.*?)\n```", text, re.S) for text in texts]
-        self.assertEqual(len(blocks[0]), 8)
+        self.assertEqual(len(blocks[0]), 7)
         self.assertEqual(blocks[0], blocks[1])
         anchors = [re.findall(r"\{#([\w-]+)\}", text) for text in texts]
         self.assertEqual(anchors[0], anchors[1])
-        self.assertEqual(len(anchors[0]), 6)
+        self.assertEqual(len(anchors[0]), 7)
 
     def test_examples_are_syntax_checked_without_running(self):
         for code in re.findall(r"```bash\n(.*?)\n```", PAGES[0].read_text(), re.S):
@@ -37,17 +37,19 @@ class VelStandV8DocsTests(unittest.TestCase):
             for python in re.findall(r"<<'PY'\n(.*?)\nPY", code, re.S):
                 ast.parse(python)
 
-    def test_pins_and_stage_inputs_are_explicit(self):
+    def test_download_train_export_and_playback_use_one_workflow(self):
         for path in PAGES:
             text = path.read_text()
             for expected in (
-                SOURCE_SHA, POLICY_SHA, WEIGHT_SHA256,
-                "333ef7b03c0463bdebfcd6e2be0592de76c2bbcc",
-                "3750776761ecfaa5671b36972087cafba45b8527",
-                "model_1250.pt", "model_1750.pt", "model_9750.pt",
-                "model_3750.pt", "reference/policies/v8/velstand.onnx",
-                "reference/microduck_rl-v8",
+                SOURCE_SHA, TRAINING_REVISION, WEIGHT_SHA256,
+                "reference/microduck_rl-training",
                 "env -u MICRODUCK_WARM_START uv run train",
+                '--checkpoint-file "$candidate" --num-envs 1',
+                "scripts/infer_policy.py",
+                "scene_training_playback.xml",
+                "robot_allcollisions_backlash.xml",
+                '--walking "$export_dir/velstand-candidate.onnx"',
+                "--new-cmd-obs --action-scale 1.0",
             ):
                 with self.subTest(page=path, expected=expected):
                     self.assertIn(expected, text)
@@ -94,7 +96,9 @@ class VelStandV8DocsTests(unittest.TestCase):
     def test_no_commands_depend_on_unpublished_evaluators(self):
         for page in PAGES:
             text = page.read_text()
-            self.assertIn("claude_experiments/velstand_rise_battery.py", text)
+            self.assertNotIn("claude_experiments/", text)
+            self.assertNotIn("j4i6yoq2_1250", text)
+            self.assertNotIn("qz5g3bwi_1750", text)
             for code in re.findall(r"```bash\n(.*?)\n```", text, re.S):
                 self.assertNotIn("claude_experiments/", code)
                 self.assertNotIn("git push", code)

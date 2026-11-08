@@ -12,15 +12,12 @@ command, start with the lighter ROS 2 route, and move into Isaac Sim after that.
 
 ## Check your computer first
 
-| Route | You need | You do not need yet |
-| --- | --- | --- |
-| ROS 2 and RViz | Ubuntu 24.04 and ROS 2 Jazzy | NVIDIA GPU or Isaac Sim |
-| Isaac Sim | Ubuntu 24.04, NVIDIA GPU, Isaac Sim | A real robot |
-| Isaac Lab policies and training | Isaac Sim and Isaac Lab | A physical MicroDuck or a sim-to-real setup |
+- **View the model and move its joints:** prepare Ubuntu 24.04 and ROS 2 Jazzy.
+- **Run physics simulation:** prepare Ubuntu 24.04, an NVIDIA GPU, and Isaac Sim.
+- **Play policies and train motions:** install Isaac Lab as well.
 
 The fully tested Isaac setup is **Isaac Sim 6.0.1 standalone + Isaac Lab 3.0.0
-beta 2**. Other versions may work, but start with the [full requirements and
-checks](./installation) before chasing an Isaac error.
+beta 2**. Check the [installation guide](./installation) before using a different version.
 
 ## Which route should you take?
 

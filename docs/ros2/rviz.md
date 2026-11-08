@@ -2,6 +2,8 @@
 
 Learn to rotate, zoom, and pan the camera, use joint sliders, and diagnose missing parts or joints that do not move.
 
+Replace `/path/to/microduck-ros2-isaac` in the commands below with your repository path.
+
 <div class="md-tutorial-meta" role="list" aria-label="Page overview">
   <div role="listitem"><span>Time</span><strong>8–12 minutes</strong></div>
   <div role="listitem"><span>Prerequisite</span><strong>RViz already opens</strong></div>
@@ -23,7 +25,7 @@ The supplied RViz profile starts with **Move Camera** selected:
 
 <figure class="md-doc-figure">
   <div class="md-doc-image-stage"><img src="/images/ros-isaac-rviz-camera.webp" alt="Close RViz view after rotating and zooming the Orbit camera" width="1400" height="900" loading="lazy"></div>
-  <figcaption><strong>Moving the camera only changes your view.</strong>The duck stays together. This real RViz picture was taken after a turn and zoom.</figcaption>
+  <figcaption><strong>Drag to change the viewing angle.</strong>Distance, Yaw, and Pitch change as you zoom and rotate.</figcaption>
 </figure>
 
 ::: warning ROS 2 Humble: omit the fullscreen option
@@ -91,7 +93,7 @@ The public simulation model used here contains 14 movable joints.
 6. Re-source the workspace and launch again:
 
    ```bash
-   cd ros2_ws
+   cd /path/to/microduck-ros2-isaac/ros2_ws
    source /opt/ros/jazzy/setup.bash
    source install/setup.bash
    ros2 launch microduck_description view_microduck.launch.py use_gui:=true
@@ -109,7 +111,7 @@ new window, source the workspace, and check that joint states are being
 published:
 
 ```bash
-cd ros2_ws
+cd /path/to/microduck-ros2-isaac/ros2_ws
 source /opt/ros/jazzy/setup.bash
 source install/setup.bash
 ros2 topic echo /joint_states --once
@@ -122,6 +124,8 @@ If no message appears, restart the launch with `use_gui:=true` and check the
 Joint State Publisher terminal for errors.
 
 ## Optional: show collision geometry
+
+Press <kbd>Ctrl</kbd>+<kbd>C</kbd> in the launch terminal to stop the current display, then run:
 
 ```bash
 ros2 launch microduck_description view_microduck.launch.py \

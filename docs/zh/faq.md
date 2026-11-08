@@ -9,7 +9,7 @@
 - 在 Isaac Sim 里直接打开仓库自带 USD；
 - 回放公开行走策略，在键盘游乐场切换多种动作；
 - 用 Isaac Lab 训练平地行走，并按[连续翻滚案例](/zh/isaac/continuous-roll)练习调参；
-- 在 MuJoCo 中试运行起身与转向模型，或[下载模型继续训练](/zh/guide/training-checkpoints)；
+- 在 MuJoCo 中[训练并回放起身与转向动作](/zh/guide/velstand-v8)；
 - 从 ROS 2 给本机 Isaac 游乐场发命令，再把姿态显示到 RViz。
 
 ## 现在还不能做什么？
@@ -31,8 +31,8 @@ Isaac Sim。ROS 2 连接 Isaac 是后面的可选玩法。
 
 ## Isaac Sim 可以直接打开吗？
 
-可以。先打开仓库提供的最外层 USD 看模型；想动起来，再用现成 runner 回放单策略或打开键盘游乐场。
-自己训练新 checkpoint 是另一条 Isaac Lab 路线。
+可以。先打开仓库提供的最外层 USD 看模型，再按[策略回放](/zh/isaac/policy-playback)运行行走模型，或打开[键盘游乐场](/zh/isaac/playground)切换动作。
+想训练自己的动作时，继续阅读[训练入门](/zh/isaac/training)。
 
 ## 为什么是 14 个关节，不是 15 个执行器？
 

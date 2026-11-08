@@ -13,7 +13,7 @@
 </div>
 
 <div class="md-tutorial-goals">
-  <strong>这一页只验证模型层</strong>
+  <strong>这一页先把模型打开</strong>
   <ul>
     <li>找到仓库提供的主 USD；</li>
     <li>在 Isaac Sim 中打开完整 stage；</li>
@@ -72,7 +72,7 @@ test -f assets/isaac/robot_allcollisions/robot_allcollisions.usda \
 
 ## 鸭子顺利落地时应该看到什么
 
-- MicroDuck 作为一台完整机器人出现，而不是散开的网格；
+- MicroDuck 各部件连接完整；
 - Stage 树中能看到机器人身体和关节；
 - 头部、身体、腿和脚都能看到；
 - 点击 **Play** 后机器人不会立刻消失或散架。
@@ -88,8 +88,8 @@ test -f assets/isaac/robot_allcollisions/robot_allcollisions.usda \
 </figure>
 
 <div class="md-checkpoint">
-  <strong>模型层验证通过</strong>
-  <p>Stage 树、外观和 articulation 都正常，点击 <strong>Play</strong> 后机器人仍在场。到这里还没有运行策略，也没有开始训练。</p>
+  <strong>模型已正常打开</strong>
+  <p>Stage 树中身体和关节齐全，外观正常，点击 <strong>Play</strong> 后模型仍完整显示。</p>
 </div>
 
 只查看模型或截图，做到这里就够了。下一页先跑一张行走策略，再去多动作游乐场玩完整套动作。
@@ -103,8 +103,7 @@ test -f assets/isaac/robot_allcollisions/robot_allcollisions.usda \
 
 
 ::: details 模型与策略来源
-下方仓库自带的 USD 保留历史已验证来源。10 月新版 `robot_groundcontact.xml` 转换为独立候选，
-不会自动替换它。详见[上游对齐](../reference/upstream-alignment)。
+本页使用 `assets/isaac/robot_allcollisions/` 中的 USD。它的源模型和转换记录见[模型与源码版本](../reference/upstream-alignment)。
 :::
 
 <div class="md-page-complete">
