@@ -37,6 +37,12 @@ HOME_POSE = (
     -0.4530,
 )
 
+# Preserve the original 14-action task, including the continuous-roll checkpoint.
+MOUTH_INDEX = POLICY_JOINTS.index("right_hip_yaw")
+PRODUCTION_JOINTS = POLICY_JOINTS[:MOUTH_INDEX] + ("mouth",) + POLICY_JOINTS[MOUTH_INDEX:]
+PRODUCTION_HOME = HOME_POSE[:MOUTH_INDEX] + (0.0,) + HOME_POSE[MOUTH_INDEX:]
+PRODUCTION_OBS_SIZE = 6 + 3 * len(PRODUCTION_JOINTS) + 14
+
 ACTION_SIZE = 14
 COMMAND_SIZE = 13
 OBSERVATION_SIZE = 61

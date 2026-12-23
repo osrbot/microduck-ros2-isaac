@@ -5,34 +5,23 @@ then provides policy playback, training, and ROS communication tools. The
 diagram shows how those parts connect.
 
 ```text
-pinned microduck_rl MJCF
-        |-- MuJoCo model checks and policy playback
-        |-- generated Xacro + copied meshes --> ROS 2 / TF / RViz
-        `-- Isaac MJCF importer --> collision correction --> validated USD
+MJCF with a movable beak
+  ├── MuJoCo → walking, kicks, skating and pickups
+  ├── Xacro and meshes → ROS 2 → RViz
+  └── OpenUSD → 15-joint training
 
-pinned Hugging Face microduck-policies
-        |-- MuJoCo 61 -> 14 playback
-        `-- Isaac skill playground <--> localhost UDP <--> ROS 2 / RViz
-
-validated MicroDuck USD
-        `-- native Isaac Lab task --> RSL-RL PPO --> saved training model
+Bundled 14-joint USD
+  ├── Isaac playground ↔ ROS 2
+  └── Isaac Lab → flat walking and continuous rolls
 ```
 
-## Model and policy sources
+## Where the files come from
 
-`upstream.lock` records the model, source, and policy versions. Running
-`scripts/fetch_upstream.sh` downloads them into the project's `reference/`
-directory: runtime source goes into `microduck_runtime/` and default policies
-into `policies/v7/`. The script checks policy SHA-256 hashes to verify the downloads.
-
-For a first run, use the ROS model and USD included in the repository. If you
-need to convert the model again, the script uses `robot_groundcontact.xml`.
-Check the generated model before replacing the existing one. See
-[model and source versions](../reference/upstream-alignment) for file origins.
+`scripts/fetch_upstream.sh` reads `upstream.lock` and downloads the robot, servo code and policies to `reference/`. See [model and source versions](../reference/upstream-alignment) for the paths.
 
 ## ROS 2: model and joint display
 
-The ROS model preserves the MJCF's 15 physical bodies, 14 movable joints,
+The ROS model preserves the MJCF's 16 physical bodies, 15 movable joints,
 meshes, and inertias. `robot_state_publisher` updates TF from the joint angles,
 and RViz uses those transforms to display the robot's pose.
 
@@ -45,22 +34,15 @@ converted through rotation matrices so poses at exactly ±90° pitch are handled
 
 </details>
 
-## Isaac: physics simulation
+## How policies find the right joints
 
-Isaac Lab's MJCF importer produces the USD. The conversion script disables an
-extra sensor-mesh collision introduced during import, then checks units, joints,
-mass, and collision settings.
+The walking actor reads 61 values and returns 14 actions. The new model places `mouth` between the head and right leg. The runner looks up joints by name, skips the beak and sends all five right-leg actions to the corresponding joints.
 
-## Policy playback: observations and actions
-
-Both runners use the same 61-value observation order, 14-value output order,
-home pose, command layout, 200 Hz physics step, and 50 Hz policy cadence. Each
-engine still retains its own contact and actuator behavior.
+The pickup actor reads 65 values and returns 15 actions. It also observes the beak position, velocity, previous action and target angle. The target angle is the last observation.
 
 ## Training and ROS communication
 
-Isaac Lab training uses the same USD and the same 61-input, 14-output policy
-interface. Environments run in parallel while PPO updates the policy from
+Isaac Lab selects the USD and policy layout by training profile. Environments run in parallel while PPO updates the policy from
 rewards. The task code handles resets, random disturbances, and gradually
 increasing training difficulty.
 

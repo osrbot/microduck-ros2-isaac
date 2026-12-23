@@ -67,7 +67,7 @@ ros2 launch microduck_description view_microduck.launch.py use_gui:=true
 ```
 
 Move one slider at a time, or click **Randomize** for a quick demonstration.
-The public simulation model used here contains 14 movable joints.
+Move `mouth` from `-0.087` to `0.52` radians. The lower beak should open while both legs stay still.
 
 <div class="md-checkpoint">
   <strong>The joints move!</strong>
@@ -137,5 +137,5 @@ viewing because it makes RViz heavier.
 
 <div class="md-page-complete">
   <strong>RViz looks good!</strong>
-  <p>The camera moves, every part is there, and ROS can read all 14 joints. The next page runs the ready-made ROS 2 motion examples.</p>
+  <p>The camera moves, every part is there, and ROS can read all 15 joints. The next page runs the ready-made ROS 2 motion examples.</p>
 </div>

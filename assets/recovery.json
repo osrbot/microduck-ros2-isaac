@@ -1,0 +1,19 @@
+{
+  "policy_sha256": "9756a8135fce63a8a816fe598c54cdbbf02869580642551c0e351f8638952622",
+  "walker_sha256": "98340686dc67eb246e966b9dfc0f7f22448cb7ff726f3ef71c2b699ebaf009d0",
+  "seed": 133701,
+  "base_sha256": "f2b26d65b408e88f16c2174537ad97910b96fcd840b22ed9592e19b00c81b8cb",
+  "gains": {
+    "leg_response": 1.0058139957187313,
+    "neck_response": 1.0320927052284565,
+    "stand_time": 0.32572334080175225,
+    "turn_speed": 0.094073028296278,
+    "yaw_gain": 4.754589820160607,
+    "turn_limit": 1.6347899453801236,
+    "filter": 0.1709397799541546,
+    "straight_gate": 0.14050589665531524,
+    "balance_gate": 0.11576160039913157,
+    "side_response": 0.25,
+    "braking_speed": 0.01
+  }
+}

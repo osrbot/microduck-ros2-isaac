@@ -22,6 +22,8 @@ POLICY_JOINTS = (
     "right_ankle",
 )
 
+ROS_JOINTS = POLICY_JOINTS[:9] + ("mouth",) + POLICY_JOINTS[9:]
+
 VELOCITY_LIMITS = (0.4, 0.3, 1.0)
 HEAD_LIMITS = (1.10, 1.10, 1.40, 0.31)
 BODY_LIMITS = (
@@ -87,9 +89,10 @@ def validate_telemetry(payload: dict) -> dict:
     if not isinstance(payload["policy"], str) or not payload["policy"]:
         raise ValueError("Telemetry policy must be a non-empty string")
     try:
-        if tuple(payload["joint_names"]) != POLICY_JOINTS:
+        names = tuple(payload["joint_names"])
+        if names not in (POLICY_JOINTS, ROS_JOINTS):
             raise ValueError(
-                "Telemetry joint order differs from the 14-joint policy contract"
+                "Telemetry joint order differs from the supported 14/15-joint layouts"
             )
         positions = [float(value) for value in payload["joint_positions"]]
         root_position = [float(value) for value in payload["root_position"]]
@@ -97,7 +100,7 @@ def validate_telemetry(payload: dict) -> dict:
         tilt_rad = float(payload["tilt_rad"])
     except (TypeError, ValueError) as error:
         raise ValueError(f"Telemetry vectors are invalid: {error}") from error
-    if len(positions) != 14 or len(root_position) != 3 or len(root_quaternion) != 4:
+    if len(positions) != len(names) or len(root_position) != 3 or len(root_quaternion) != 4:
         raise ValueError("Telemetry vector dimensions are invalid")
     values = positions + root_position + root_quaternion + [tilt_rad]
     if not all(math.isfinite(value) for value in values):
@@ -112,7 +115,7 @@ def validate_telemetry(payload: dict) -> dict:
     root_quaternion = [value / quaternion_norm for value in root_quaternion]
     return {
         **payload,
-        "joint_positions": positions,
+        "joint_positions": positions if names == ROS_JOINTS else positions[:9] + [-0.0872664625997] + positions[9:],
         "root_position": root_position,
         "root_quaternion_xyzw": root_quaternion,
         "upright": payload["upright"],

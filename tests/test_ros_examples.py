@@ -25,7 +25,7 @@ from microduck_examples.motion_library import (  # noqa: E402
 
 class RosExampleTests(unittest.TestCase):
     def test_all_visual_poses_stay_inside_urdf_limits(self) -> None:
-        self.assertEqual(len(JOINT_NAMES), 14)
+        self.assertEqual(len(JOINT_NAMES), 15)
         for pose_name, pose in POSES.items():
             self.assertEqual(len(pose), len(JOINT_NAMES), pose_name)
             for value, limits in zip(pose, JOINT_LIMITS, strict=True):

@@ -50,12 +50,12 @@ fi
     --instances "$generated_dir/payloads/instances.usda" \
     --output "$evidence_dir/usd_postprocess.json"
 
-"$isaaclab_dir/isaaclab.sh" -p "$project_dir/scripts/inspect_usd.py" \
+"$isaaclab_dir/isaaclab.sh" -p "$project_dir/scripts/inspect_usd.py" --production \
     --usd "$generated_dir/robot_groundcontact.usda" \
     --output "$evidence_dir/usd_inventory_candidate.json"
 
 mv -- "$generated_dir" "$canonical_dir"
-"$isaaclab_dir/isaaclab.sh" -p "$project_dir/scripts/inspect_usd.py" \
+"$isaaclab_dir/isaaclab.sh" -p "$project_dir/scripts/inspect_usd.py" --production \
     --usd "$canonical_dir/robot_groundcontact.usda" \
     --output "$evidence_dir/usd_inventory.json"
 printf 'Converted candidate: %s (runtime playback is a separate gate)\n' "$canonical_dir"

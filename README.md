@@ -15,14 +15,12 @@ ROS 2 Jazzy and NVIDIA Isaac Sim. It has three practical paths:
 Start with ROS 2 for the quickest setup. Isaac Sim is not required for that
 path.
 
-## Upstream alignment — 2026-10-10
+## Try the beak
 
-Source pins and the ROS description now follow the October upstream; official
-policies are SHA-256-checked downloads from the immutable Hugging Face v7 set.
-The bundled Isaac USD and native training inputs remain the historical baseline
-until the new conversion and GPU playback have been tested. See the
-[alignment notes](docs/reference/upstream-alignment.md) for the exact versions,
-local checks, and remaining runtime gates. Circus work is not part of this update.
+[Pick up a block](docs/guide/production.md) starts with a three-second replay. You can try the pickup, kicks and roller skates on a CPU. In RViz, drag the `mouth` slider to move the lower beak.
+
+[Training with the new model](docs/isaac/training.md#production) uses its own USD and log directory.
+Use the generated USD to [train rolls with the beak joint](docs/guide/production.md#roll). Use the bundled 14-joint USD to [reproduce the original 39-roll run](docs/isaac/continuous-roll.md).
 
 ## ROS 2 quick start
 
@@ -38,7 +36,7 @@ ros2 launch microduck_description view_microduck.launch.py use_gui:=true
 ```
 
 MicroDuck should appear in RViz. Use the Joint State Publisher window to move
-its 14 joints. See the
+its 15 joints. See the
 [ROS 2 tutorial](https://osrbot.github.io/microduck-ros2-isaac/ros2/) for camera
 controls and missing-part checks.
 

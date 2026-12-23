@@ -15,7 +15,7 @@ import RollShowcase from '../../.vitepress/theme/RollShowcase.vue'
 
 # 训练一只会连续翻滚的鸭
 
-先看我们要练到什么样，再一步步把它做出来。
+这里用 14 个关节的鸭子练前滚翻。用带鸭嘴关节的模型，先看[第 10 步的训练和回放](../guide/production#roll)。
 
 <RollShowcase />
 

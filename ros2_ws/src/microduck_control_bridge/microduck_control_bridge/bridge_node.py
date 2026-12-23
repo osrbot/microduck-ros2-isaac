@@ -20,6 +20,7 @@ from .protocol import (
     BODY_LIMITS,
     HEAD_LIMITS,
     POLICY_JOINTS,
+    ROS_JOINTS,
     VELOCITY_LIMITS,
     clip_vector,
     normalize_behavior,
@@ -180,7 +181,7 @@ class MicroDuckBridge(Node):
 
         joint_state = JointState()
         joint_state.header.stamp = stamp
-        joint_state.name = list(POLICY_JOINTS)
+        joint_state.name = list(ROS_JOINTS)
         joint_state.position = newest["joint_positions"]
         self.joint_state_publisher.publish(joint_state)
 

@@ -16,12 +16,13 @@ ROS 2 Jazzy 和 NVIDIA Isaac Sim。少讲一点干巴巴的理论，先让鸭子
 
 只想先和鸭子打个照面？从 ROS 2 开始就行，不需要安装 Isaac Sim。
 
-## 上游对齐 — 2026-10-10
+## 先试试鸭嘴
 
-源码锁定版本和 ROS 描述已跟进 10 月上游；官方策略改为从 Hugging Face 的不可变 v7 版本下载，
-并逐文件检查 SHA-256。仓库自带的 Isaac USD 和原生训练输入暂时保留历史基线，等待新版转换与
-GPU 回放验证。具体版本、本地检查及待完成的运行时验证见[对齐说明](docs/zh/reference/upstream-alignment.md)。
-本次不涉及马戏团更新。
+[用鸭嘴叼起方块](docs/zh/guide/production.md)从一段 3 秒回放开始。用 CPU 就能试抓取、踢球和轮滑。
+在 RViz 中拖动 `mouth` 滑块，可以单独观察下巴的开合。
+
+[新模型训练](docs/zh/isaac/training.md#production)使用独立的 USD 和训练目录。
+[带鸭嘴的模型练连续前滚翻](docs/zh/guide/production.md#roll)时，使用新生成的 USD。复现[原来的 39 圈](docs/zh/isaac/continuous-roll.md)时，用仓库自带的 14 关节 USD。
 
 ## ROS 2 快速开始
 
@@ -36,7 +37,7 @@ source install/setup.bash
 ros2 launch microduck_description view_microduck.launch.py use_gui:=true
 ```
 
-RViz 会把 MicroDuck 请到屏幕中央，另一个窗口里有 14 个关节滑块。镜头怎么移动、鸭子看起来
+RViz 会把 MicroDuck 请到屏幕中央，另一个窗口里有 15 个关节滑块。镜头怎么移动、鸭子看起来
 少了零件时怎么检查，见
 [ROS 2 教程](https://osrbot.github.io/microduck-ros2-isaac/zh/ros2/)。
 

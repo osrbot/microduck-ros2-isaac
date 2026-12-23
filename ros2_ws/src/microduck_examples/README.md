@@ -2,7 +2,7 @@
 
 This package contains simulation-only examples:
 
-- `rviz_motion_demo.launch.py` animates the 14-joint description in RViz;
+- `rviz_motion_demo.launch.py` animates the 15-joint description in RViz;
 - `isaac_showcase.launch.py` runs repeatable ROS commands against the Isaac
   playground and displays its live telemetry in RViz.
 

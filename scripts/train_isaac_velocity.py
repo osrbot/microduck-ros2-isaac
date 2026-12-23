@@ -17,6 +17,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_LOG_ROOT = (
     PROJECT_ROOT / "work/isaac_training/logs/rsl_rl/microduck_velocity_flat"
 )
+DEFAULT_PRODUCTION_LOG_ROOT = DEFAULT_LOG_ROOT.with_name("microduck_velocity_production")
 DEFAULT_AGGRESSIVE_LOG_ROOT = (
     PROJECT_ROOT / "work/isaac_training/logs/rsl_rl/microduck_velocity_aggressive"
 )
@@ -30,7 +31,7 @@ parser.add_argument("--num-envs", type=int, default=64)
 parser.add_argument("--max-iterations", type=int, default=5)
 parser.add_argument(
     "--profile",
-    choices=("baseline", "aggressive", "continuous_roll"),
+    choices=("baseline", "production", "aggressive", "continuous_roll", "production_roll"),
     default="baseline",
 )
 parser.add_argument("--log-root", type=Path, default=None)
@@ -51,6 +52,9 @@ parser.add_argument(
 parser.add_argument("--completion-file", type=Path, default=None, help=argparse.SUPPRESS)
 AppLauncher.add_app_launcher_args(parser)
 args_cli = parser.parse_args()
+rolling = args_cli.profile in ("continuous_roll", "production_roll")
+if args_cli.profile == "production_roll":
+    args_cli.full_roll_v2 = True
 
 if args_cli.num_envs <= 0:
     parser.error("--num-envs must be positive")
@@ -76,6 +80,10 @@ def warm_start_actor_from_onnx(runner, policy_path: Path, torch) -> dict[str, ob
     initializers = {
         item.name: numpy_helper.to_array(item) for item in model.graph.initializer
     }
+    if args_cli.profile == "production_roll":
+        from microduck_isaac_lab.roll_transfer import expand_initializers, validate_order
+        validate_order({item.key: item.value for item in model.metadata_props}.get("joint_names", ""))
+        initializers = expand_initializers(initializers)
     actor = runner.alg.actor
     state = actor.state_dict()
     copied: list[str] = []
@@ -99,17 +107,20 @@ def warm_start_actor_from_onnx(runner, policy_path: Path, torch) -> dict[str, ob
     std_candidates = [
         name
         for name, value in initializers.items()
-        if name.startswith("onnx::Div") and value.size == 61
+        if name.startswith("onnx::Div") and value.size == state["obs_normalizer._std"].numel()
     ]
     if len(std_candidates) != 1:
         raise RuntimeError(
-            "Expected one 61D observation divisor in roll ONNX, found "
+            "Expected one matching observation divisor in roll ONNX, found "
             f"{std_candidates}"
         )
     std = torch.as_tensor(
         initializers[std_candidates[0]].copy(),
         dtype=state["obs_normalizer._std"].dtype,
     ).reshape(state["obs_normalizer._std"].shape)
+    if args_cli.profile == "production_roll":
+        # The exported divisor already contains the normalizer's epsilon.
+        std = std - actor.obs_normalizer.eps
     std = std.clamp_min(1.0e-6).to(device=state["obs_normalizer._std"].device)
     state["obs_normalizer._std"] = std
     state["obs_normalizer._var"] = torch.square(std)
@@ -172,7 +183,7 @@ def main() -> int:
     torch.backends.cudnn.deterministic = False
     torch.backends.cudnn.benchmark = False
 
-    if args_cli.profile == "continuous_roll":
+    if rolling:
         task_id = "Isaac-MicroDuck-Continuous-Roll-v0"
         default_log_root = DEFAULT_CONTINUOUS_ROLL_LOG_ROOT
         env_cfg = MicroDuckContinuousRollEnvCfg()
@@ -187,9 +198,13 @@ def main() -> int:
         default_log_root = DEFAULT_LOG_ROOT
         env_cfg = MicroDuckVelocityFlatEnvCfg()
         agent_cfg = MicroDuckVelocityPPORunnerCfg()
+    if args_cli.profile == "production":
+        from microduck_isaac_lab.tasks.velocity.production import configure_production, verify_production
+        configure_production(env_cfg)
+        default_log_root = DEFAULT_PRODUCTION_LOG_ROOT
     agent_cfg = handle_deprecated_rsl_rl_cfg(agent_cfg, installed_rsl_rl)
     if args_cli.full_roll_v2:
-        if args_cli.profile != "continuous_roll":
+        if not rolling:
             raise ValueError("--full-roll-v2 requires --profile continuous_roll")
         from microduck_isaac_lab.tasks.velocity.full_roll_env_cfg import FullRollEnvCfg
         env_cfg = FullRollEnvCfg()
@@ -200,6 +215,11 @@ def main() -> int:
         if args_cli.straight_roll:
             from microduck_isaac_lab.tasks.velocity.full_roll_env_cfg import StraightFullRollEnvCfg
             env_cfg = StraightFullRollEnvCfg()
+    if args_cli.profile == "production_roll":
+        from microduck_isaac_lab.tasks.velocity.production import configure_production, verify_production
+        configure_production(env_cfg, rolling=True)
+        agent_cfg.save_interval = 50
+        default_log_root = DEFAULT_LOG_ROOT.with_name("microduck_production_roll")
     env_cfg.scene.num_envs = args_cli.num_envs
     env_cfg.sim.device = args_cli.device
     env_cfg.seed = agent_cfg.seed
@@ -244,6 +264,8 @@ def main() -> int:
             )
         print("MICRODUCK_TRAIN_STAGE=wrapping_environment", flush=True)
         env = RslRlVecEnvWrapper(env, clip_actions=agent_cfg.clip_actions)
+        if args_cli.profile in ("production", "production_roll"):
+            verify_production(env)
         print("MICRODUCK_TRAIN_STAGE=creating_runner", flush=True)
         runner = OnPolicyRunner(
             env,
@@ -251,7 +273,7 @@ def main() -> int:
             log_dir=str(run_dir),
             device=agent_cfg.device,
         )
-        if args_cli.profile == "continuous_roll" and args_cli.resume_checkpoint is not None:
+        if rolling and args_cli.resume_checkpoint is not None:
             resume_checkpoint = args_cli.resume_checkpoint.expanduser().resolve()
             if not resume_checkpoint.is_file():
                 raise FileNotFoundError(resume_checkpoint)
@@ -265,7 +287,7 @@ def main() -> int:
                 "MICRODUCK_ROLL_RESUME_SHA256=" + str(resume["sha256"]),
                 flush=True,
             )
-        elif args_cli.profile == "continuous_roll":
+        elif rolling:
             print("MICRODUCK_TRAIN_STAGE=loading_roll_actor", flush=True)
             warm_start = warm_start_actor_from_onnx(
                 runner, args_cli.init_policy_onnx, torch
@@ -292,6 +314,7 @@ def main() -> int:
             "straight_roll": args_cli.straight_roll,
             "num_envs": args_cli.num_envs,
             "max_iterations": agent_cfg.max_iterations,
+            "seed": env_cfg.seed,
             "device": agent_cfg.device,
             "rsl_rl_version": installed_rsl_rl,
             "elapsed_s": elapsed_s,

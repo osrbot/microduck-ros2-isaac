@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 from datetime import datetime, timezone
 import importlib.metadata as metadata
+import hashlib
 import json
 import math
 from pathlib import Path
@@ -21,6 +22,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_LOG_ROOT = (
     PROJECT_ROOT / "work/isaac_training/logs/rsl_rl/microduck_velocity_flat"
 )
+DEFAULT_PRODUCTION_LOG_ROOT = DEFAULT_LOG_ROOT.with_name("microduck_velocity_production")
 DEFAULT_AGGRESSIVE_LOG_ROOT = (
     PROJECT_ROOT / "work/isaac_training/logs/rsl_rl/microduck_velocity_aggressive"
 )
@@ -34,16 +36,20 @@ parser.add_argument("--checkpoint", type=Path, default=None)
 parser.add_argument("--policy-onnx", type=Path, default=None)
 parser.add_argument("--unclipped-actions", action="store_true")
 parser.add_argument("--full-roll-v2", action="store_true")
+parser.add_argument("--stand-after", type=int, help="Switch to the zero-speed walker after N full turns.")
+parser.add_argument("--follow-roll", action="store_true", help="Follow the first robot in the Kit viewport.")
 parser.add_argument("--trace", type=Path, default=None)
 parser.add_argument("--reset-root-height", type=float, default=None)
 parser.add_argument("--arena-half-width", type=float, default=None)
+parser.add_argument("--heading-sweep", nargs=3, type=float, metavar=("YAW", "ROLL", "INTERVAL"),
+                    help="Test a 9 x 9 grid of bilateral hip output offsets in radians")
 parser.add_argument("--reset-perturbation", type=float, default=0.0)
 parser.add_argument("--seed", type=int, default=None)
 parser.add_argument("--num-envs", type=int, default=1)
 parser.add_argument("--steps", type=int, default=200)
 parser.add_argument(
     "--profile",
-    choices=("baseline", "aggressive", "continuous_roll"),
+    choices=("baseline", "production", "aggressive", "continuous_roll", "production_roll"),
     default="baseline",
 )
 parser.add_argument("--log-root", type=Path, default=None)
@@ -60,12 +66,27 @@ parser.add_argument("--command-yaw", type=float, default=None)
 parser.add_argument("--completion-file", type=Path, default=None, help=argparse.SUPPRESS)
 AppLauncher.add_app_launcher_args(parser)
 args_cli = parser.parse_args()
+rolling = args_cli.profile in ("continuous_roll", "production_roll")
+if args_cli.profile == "production_roll":
+    args_cli.full_roll_v2 = True
 
+if args_cli.heading_sweep and (args_cli.profile != "production_roll" or not args_cli.checkpoint
+        or args_cli.num_envs % 81 or args_cli.stand_after or args_cli.heading_sweep[2] <= 0):
+    parser.error("Heading calibration needs a production_roll checkpoint and multiples of 81 environments")
+if args_cli.stand_after is not None:
+    if (args_cli.profile != "production_roll" or args_cli.stand_after < 1 or args_cli.steps < 100
+            or args_cli.policy_onnx or any(v is not None for v in
+                (args_cli.command_vx, args_cli.command_vy, args_cli.command_yaw))):
+        parser.error("--stand-after needs a production_roll checkpoint, a positive count and zero commands")
+if args_cli.follow_roll and args_cli.profile != "production_roll":
+    parser.error("--follow-roll requires --profile production_roll")
 if args_cli.num_envs <= 0:
     parser.error("--num-envs must be positive")
+if args_cli.profile == "production" and args_cli.policy_onnx:
+    parser.error("For ONNX playback use run_isaac_policy.sh --usd work/production/microduck.usdc")
 if args_cli.policy_onnx is not None and args_cli.checkpoint is not None:
     parser.error("Choose either --policy-onnx or --checkpoint")
-if args_cli.full_roll_v2 and args_cli.profile != "continuous_roll":
+if args_cli.full_roll_v2 and not rolling:
     parser.error("--full-roll-v2 requires --profile continuous_roll")
 if args_cli.reset_root_height is not None and args_cli.reset_root_height <= 0:
     parser.error("--reset-root-height must be positive")
@@ -98,8 +119,10 @@ def select_checkpoint() -> Path:
         return checkpoint
     default_log_root = {
         "baseline": DEFAULT_LOG_ROOT,
+        "production": DEFAULT_PRODUCTION_LOG_ROOT,
         "aggressive": DEFAULT_AGGRESSIVE_LOG_ROOT,
         "continuous_roll": DEFAULT_CONTINUOUS_ROLL_LOG_ROOT,
+        "production_roll": DEFAULT_LOG_ROOT.with_name("microduck_production_roll"),
     }[args_cli.profile]
     log_root = (
         args_cli.log_root.expanduser().resolve()
@@ -158,7 +181,7 @@ def main() -> int:
         else None
     )
 
-    if args_cli.profile == "continuous_roll":
+    if rolling:
         task_id = "Isaac-MicroDuck-Continuous-Roll-Play-v0"
         env_cfg = MicroDuckContinuousRollEnvCfg_PLAY()
         agent_cfg = MicroDuckContinuousRollPPORunnerCfg()
@@ -175,6 +198,9 @@ def main() -> int:
         from microduck_isaac_lab.tasks.velocity.full_roll_env_cfg import FullRollEnvCfg_PLAY
         env_cfg = FullRollEnvCfg_PLAY()
         agent_cfg.clip_actions = None
+    if args_cli.profile in ("production", "production_roll"):
+        from microduck_isaac_lab.tasks.velocity.production import configure_production, verify_production
+        configure_production(env_cfg, rolling=args_cli.profile == "production_roll")
     env_cfg.scene.num_envs = args_cli.num_envs
     env_cfg.sim.device = args_cli.device
     env_cfg.seed = agent_cfg.seed
@@ -262,7 +288,7 @@ def main() -> int:
             playback_camera = env.unwrapped.scene.sensors["playback_camera"]
 
         def update_camera_pose() -> None:
-            if playback_camera is None:
+            if playback_camera is None and not args_cli.follow_roll:
                 return
             root_position = (
                 env.unwrapped.scene["robot"]
@@ -271,13 +297,25 @@ def main() -> int:
                 .cpu()
                 .numpy()
             )
+            eye, target = (0.85, -0.85, 0.42), (0.0, 0.0, 0.10)
+            if args_cli.profile == "production":
+                eye, target = (0.59, -0.59, 0.31), (0.0, 0.0, 0.028)
+            if args_cli.profile == "production_roll":
+                root_position = root_position.copy()
+                root_position[2] = 0.
+                eye, target = (0.20, -0.80, 0.26), (0.045, 0.0, 0.13)
+            if args_cli.follow_roll:
+                env.unwrapped.sim.set_camera_view(eye=tuple(root_position + eye),
+                                                  target=tuple(root_position + target))
+            if playback_camera is None:
+                return
             playback_camera.set_world_poses_from_view(
                 np.asarray(
-                    [root_position + np.asarray([0.85, -0.85, 0.42])],
+                    [root_position + np.asarray(eye)],
                     dtype=np.float32,
                 ),
                 np.asarray(
-                    [root_position + np.asarray([0.0, 0.0, 0.10])],
+                    [root_position + np.asarray(target)],
                     dtype=np.float32,
                 ),
             )
@@ -303,13 +341,38 @@ def main() -> int:
 
         apply_fixed_command()
         env = RslRlVecEnvWrapper(env, clip_actions=agent_cfg.clip_actions)
+        if args_cli.profile in ("production", "production_roll"):
+            verify_production(env)
         if args_cli.policy_onnx:
             import onnxruntime as ort
             session = ort.InferenceSession(str(checkpoint), providers=["CPUExecutionProvider"])
 
+            onnx_input = session.get_inputs()[0]
+            legacy_roll = False
+            if args_cli.profile == "production_roll":
+                from microduck_isaac_lab.roll_transfer import COLUMNS, JOINTS
+                from policy_layout import PolicyLayout
+                layout = PolicyLayout.from_session(session)
+                if not session.get_modelmeta().custom_metadata_map.get("joint_names"):
+                    raise ValueError("Expected roll joint names in the ONNX metadata")
+                legacy_roll = layout.obs == 61
+                if not legacy_roll and layout.owner != "policy":
+                    raise ValueError("Expected a policy-controlled beak for 65-input rolls")
+
             def policy(observations):
                 value = observations["policy"].detach().cpu().numpy()
-                action = session.run(None, {session.get_inputs()[0].name: value})[0]
+                if legacy_roll:
+                    value = value[:, COLUMNS]
+                # Some published graphs have a fixed batch of one.
+                if onnx_input.shape[0] == 1 and len(value) > 1:
+                    action = np.concatenate([session.run(None, {onnx_input.name: row[None]})[0]
+                                             for row in value])
+                else:
+                    action = session.run(None, {onnx_input.name: value})[0]
+                if legacy_roll:
+                    expanded = np.zeros((value.shape[0], 15), dtype=action.dtype)
+                    expanded[:, JOINTS] = action
+                    action = expanded
                 return torch.as_tensor(action, device=agent_cfg.device)
         else:
             runner = OnPolicyRunner(
@@ -320,11 +383,28 @@ def main() -> int:
             )
             runner.load(str(checkpoint), map_location=agent_cfg.device)
             policy = runner.get_inference_policy(device=agent_cfg.device)
+        if args_cli.heading_sweep:
+            from tune_roll_heading import grid, offsets
+            pairs = grid(*args_cli.heading_sweep)
+            delta = torch.tensor([offsets(*pair) for pair in pairs], device=agent_cfg.device)
+            delta = delta.repeat_interleave(args_cli.num_envs // len(pairs), dim=0)
         obs = env.get_observations()
         from microduck_isaac_lab.roll_metrics import ForwardTurnCounter
         turn_counter = ForwardTurnCounter(args_cli.num_envs, agent_cfg.device)
         turn_counter.update(env.unwrapped.scene["robot"].data.projected_gravity_b.torch)
         initial_root_height = env.unwrapped.scene["robot"].data.root_pos_w.torch[:, 2].cpu().tolist()
+        finish_history = []
+        if args_cli.stand_after:
+            import onnxruntime as ort
+            from microduck_isaac_lab.roll_finish import score_finish
+            walker = PROJECT_ROOT / "work/production/straight/walk.onnx"
+            walker_hash = hashlib.sha256(walker.read_bytes()).hexdigest()
+            if walker_hash != json.loads((PROJECT_ROOT / "assets/walk_commands.json").read_text())["policy_sha256"]:
+                raise ValueError("Export the matching 15-joint walking model before testing the finish")
+            stance = ort.InferenceSession(str(walker), providers=["CPUExecutionProvider"])
+            stance_input = stance.get_inputs()[0].name
+        resets = torch.zeros_like(turn_counter.total_turns)
+        peak_cross = torch.zeros_like(turn_counter.net)
         trace_rows = []
         turn_completion_times = [[] for _ in range(args_cli.num_envs)]
         action_max = 0.0
@@ -400,6 +480,15 @@ def main() -> int:
                     apply_fixed_command()
                     obs = env.get_observations()
                 actions = policy(obs)
+                if args_cli.heading_sweep:
+                    actions = actions + delta
+                if args_cli.stand_after:
+                    # Use the measured turn count, never reposition the robot.
+                    for i in torch.nonzero(turn_counter.total_turns >= args_cli.stand_after).flatten().tolist():
+                        value = obs["policy"][i:i+1].cpu().numpy()
+                        hold = stance.run(None, {stance_input: value})[0]
+                        hold[0, 9] = 0.0
+                        actions[i] = torch.as_tensor(hold[0], device=actions.device)
                 action_max = max(action_max, float(actions.abs().max().item()))
                 actions_above_one += int((actions.abs() > 1.0).sum().item())
                 if not bool(torch.isfinite(actions).all()):
@@ -418,6 +507,24 @@ def main() -> int:
                 if bool(turn_counter.new_turns.any()):
                     for env_index in torch.nonzero(turn_counter.new_turns).flatten().cpu().tolist():
                         turn_completion_times[env_index].append((step + 1) * control_dt_s)
+                resets += dones.long()
+                robot_data = env.unwrapped.scene["robot"].data
+                xyz = robot_data.root_pos_w.torch
+                peak_cross = torch.maximum(peak_cross, (xyz[:, 1] - initial_root_xy[:, 1]).abs())
+                if args_cli.follow_roll and step % 5 == 0:
+                    print("MICRODUCK_STATE=" + json.dumps(dict(
+                        time_s=(step + 1) * control_dt_s, turns=int(turn_counter.total_turns[0]),
+                        chain=int(turn_counter.max_consecutive[0]), resets=int(resets[0]),
+                        x=float(xyz[0, 0] - initial_root_xy[0, 0]),
+                        y=float(xyz[0, 1] - initial_root_xy[0, 1]),
+                        z=float(xyz[0, 2]), phase=float(turn_counter.phase[0]))), flush=True)
+                if args_cli.stand_after and step >= args_cli.steps - round(2. / control_dt_s):
+                    contact = [env.unwrapped.scene.sensors[name].data.current_contact_time.torch[:, 0] > 0
+                               for name in ("left_foot_contact", "right_foot_contact")]
+                    both = (contact[0] & contact[1]).float()
+                    finish_history.append(torch.stack((
+                        *xyz.unbind(dim=1), -robot_data.projected_gravity_b.torch[:, 2], both,
+                        torch.full_like(both, (step + 1) * control_dt_s)), dim=1).cpu().tolist())
                 if args_cli.trace:
                     trace_rows.append({
                         "step": step,
@@ -531,6 +638,7 @@ def main() -> int:
             "task": task_id,
             "timestamp_utc": datetime.now(timezone.utc).isoformat(),
             "checkpoint": str(checkpoint),
+            "checkpoint_sha256": hashlib.sha256(checkpoint.read_bytes()).hexdigest(),
             "profile": args_cli.profile,
             "full_roll_v2": args_cli.full_roll_v2,
             "clip_actions": agent_cfg.clip_actions,
@@ -541,7 +649,9 @@ def main() -> int:
             "seed": env_cfg.seed,
             "policy_format": "onnx" if args_cli.policy_onnx else "rsl_rl",
             "maximum_raw_action": action_max,
-            "raw_action_fraction_above_one": actions_above_one / (args_cli.steps * args_cli.num_envs * 14),
+            "raw_action_fraction_above_one": actions_above_one / (args_cli.steps * args_cli.num_envs * env.unwrapped.action_manager.total_action_dim),
+            "resets_per_env": resets.cpu().tolist(),
+            "peak_abs_lateral_m_per_env": peak_cross.cpu().tolist(),
             "completed_forward_turns": turn_counter.total_turns.cpu().tolist(),
             "max_consecutive_forward_turns": turn_counter.max_consecutive.cpu().tolist(),
             "roll_acceptance_passed": bool((turn_counter.max_consecutive >= 3).all()) and done_count == 0,
@@ -577,6 +687,15 @@ def main() -> int:
             "screenshot": screenshot_info,
             "video": video_info,
         }
+        if args_cli.stand_after:
+            summary["stand_after"] = args_cli.stand_after
+            summary["stand_policy_sha256"] = walker_hash
+            summary["finish"] = score_finish(finish_history, turn_completion_times,
+                                             args_cli.stand_after, resets.tolist(), control_dt_s)
+            for i, result in enumerate(summary["finish"]):
+                result["passed"] &= int(turn_counter.max_consecutive[i]) == args_cli.stand_after
+        if args_cli.heading_sweep:
+            summary["heading_sweep"] = args_cli.heading_sweep
         output.parent.mkdir(parents=True, exist_ok=True)
         output.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
         if args_cli.trace:

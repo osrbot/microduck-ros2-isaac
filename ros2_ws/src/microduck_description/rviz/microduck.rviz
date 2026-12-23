@@ -50,11 +50,11 @@ Visualization Manager:
   Views:
     Current:
       Class: rviz_default_plugins/Orbit
-      Distance: 0.38
+      Distance: 0.55
       Focal Point:
         X: 0.0
         Y: 0.0
-        Z: 0.12
+        Z: 0.135
       Name: Current View
       Near Clip Distance: 0.001
       Pitch: 0.35

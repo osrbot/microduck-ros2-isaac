@@ -3,14 +3,49 @@ format = 2
 [microduck_rl]
 url = "https://github.com/pollen-robotics/microduck_rl.git"
 branch = "develop"
-commit = "ceca01706143d729305baa94cbd8ab990979e325"
+commit = "5cb94acc14fdaeca0e0e2b20e076b18761db0aaf"
 model = "robot_groundcontact.xml"
 
 [microduck_runtime]
 url = "https://github.com/pollen-robotics/microduck.git"
 branch = "main"
-commit = "dec725c67ffbbdde7f1de30f8c936b1bf9c1d70e"
+commit = "40f02ee9a4d21d5dd97a4194ff83a688341cf137"
 
+# Same actuator model as microduck_rl/uv.lock.
+[bam]
+url = "https://github.com/Rhoban/bam.git"
+commit = "7aa9bb8c2d6d926fb60972e3de121893a3d7d6ec"
+
+[mujoco_policies]
+repo = "pollen-robotics/microduck-policies"
+version = "walking"
+revision = "9a27b7ae49d1d1fadfaeb8e0a4a783514319d8dc"
+
+[mujoco_policies.files]
+"manifest.json" = "13e036cd0bf5a66686552d3c45020fa493c4503c4a71760c9fbf61394dff573e"
+"README.md" = "491b39e6bd8ddb2840c7d12a39650331ef87412aa46d834980d8076504f5b8e7"
+"alpha_ground_pick.onnx" = "ffbf5109982ff999b0ba53afe86b9ae731bbec679d67fb7f8ab4c52152c88872"
+"alpha_sitstand.onnx" = "a6f102d9fd655782ba85bfffe18175c34621da719cffcdd673be7982a06fc254"
+"alpha_stand.onnx" = "1569268713e40deea795dd2922dba50d3621e15a872855408b6b1b125b1c094b"
+"alpha_walking.onnx" = "e36332d383997d51401897734cd3e79cf5038406feddb18b4d57ecfb141daa6c"
+"ball_kick_left.onnx" = "d6928284dccd3dd61e08bf2f760effa74309fbefd97b2b31afb2a60f526d196a"
+"ball_kick_right.onnx" = "147a32c388c6b19111b3ac3b550a9a6dc8b8bf267118af4d8c3712522eedb5af"
+"roller.onnx" = "7b581097a9bc4782a695fd7654edb0c565649ad593ae439563ddf4b2b2e8a8c7"
+"roller_crouch.onnx" = "a1a084be240469c76ac9d3fa44d4792f16d4b1da60398b3ecd3cfc5e2244d990"
+"roller_stand_up.onnx" = "ce894d30b3343036d499bfac1102bdaa58d59a21c1b58401ecb70fb6a2f63e0a"
+"velstand.onnx" = "ce894d30b3343036d499bfac1102bdaa58d59a21c1b58401ecb70fb6a2f63e0a"
+
+[grasp]
+repo = "pollen-robotics/microduck-object-grasp-v2"
+version = "grasp"
+revision = "2e8fe185656ea5f8a30472f8f9ccceaa47952194"
+
+[grasp.files]
+"manifest.json" = "4fd749d1a18d535b5cf6a65175c3923f793e8bc626d18b1d094320bd0d1bf3b1"
+"README.md" = "51800405f05a621a5a859f5ff77bdb6d1d88faf8a589e4448c44d7128a2f321c"
+"policy.onnx" = "9c29e387a7ceb24dc62ad7e7393d3822ef8cb83b9a55d222ff9c83a26999b589"
+
+# Historical Isaac playground and roll checkpoints.
 [policies]
 repo = "pollen-robotics/microduck-policies"
 version = "v7"

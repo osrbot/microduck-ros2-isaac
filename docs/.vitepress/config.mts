@@ -85,7 +85,8 @@ const englishTutorialSidebar: DefaultTheme.SidebarItem[] = [
     text: 'Advanced: MuJoCo',
     items: [
       { text: '16. Recovery and turning', link: '/guide/velstand-v8' },
-      { text: '17. Continue training a model', link: '/guide/training-checkpoints' }
+      { text: '17. Continue training a model', link: '/guide/training-checkpoints' },
+      { text: '18. Pick up a block', link: '/guide/production' }
     ]
   }
 ]
@@ -216,7 +217,8 @@ const chineseTutorialSidebar: DefaultTheme.SidebarItem[] = [
     text: '进阶：MuJoCo 训练',
     items: [
       { text: '16. 训练起身和转向', link: '/zh/guide/velstand-v8' },
-      { text: '17. 用现成模型继续训练', link: '/zh/guide/training-checkpoints' }
+      { text: '17. 用现成模型继续训练', link: '/zh/guide/training-checkpoints' },
+      { text: '18. 用鸭嘴叼起方块', link: '/zh/guide/production' }
     ]
   }
 ]

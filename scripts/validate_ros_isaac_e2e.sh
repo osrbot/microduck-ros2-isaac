@@ -5,6 +5,7 @@ project_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 workspace_dir="$project_dir/ros2_ws"
 artifact_dir=${MICRODUCK_E2E_ARTIFACT_DIR:-"$project_dir/artifacts/isaac"}
 work_dir="$project_dir/work/ros_isaac_e2e"
+usd=${MICRODUCK_E2E_USD:-"$project_dir/assets/isaac/robot_allcollisions/robot_allcollisions.usda"}
 command_port=${MICRODUCK_E2E_COMMAND_PORT:-15155}
 telemetry_port=${MICRODUCK_E2E_TELEMETRY_PORT:-15156}
 playground_duration=${MICRODUCK_E2E_DURATION:-30}
@@ -66,7 +67,7 @@ probe_pid=$!
 sleep 1
 setsid timeout --signal=INT --kill-after=10s "$wall_timeout" \
     "$project_dir/scripts/run_isaac_playground.sh" \
-    --headless --no-keyboard --duration "$playground_duration" \
+    --usd "$usd" --headless --no-keyboard --duration "$playground_duration" \
     --ros-command-port "$command_port" --ros-telemetry-port "$telemetry_port" \
     --output "$playground_report" \
     >"$playground_log" 2>&1 &

@@ -1,105 +1,99 @@
 <?xml version='1.0' encoding='utf-8'?>
 <robot name="microduck" xmlns:xacro="http://www.ros.org/wiki/xacro">
-  <!-- Generated from Pollen Robotics microduck_rl robot_groundcontact.xml at ceca01706143d729305baa94cbd8ab990979e325. Do not hand-edit generated geometry. -->
+  <!-- Generated from Pollen Robotics microduck_rl robot_groundcontact.xml at 5cb94acc14fdaeca0e0e2b20e076b18761db0aaf. Do not hand-edit generated geometry. -->
   <xacro:arg name="with_visual_meshes" default="true" />
   <xacro:arg name="with_collision_meshes" default="true" />
   <xacro:arg name="joint_velocity_limit" default="6" />
   <!-- joint_velocity_limit is a documented simulation/planning fallback; the upstream MJCF does not provide authoritative per-joint velocity limits. -->
+  <material name="22x16x4_bearing__configuration__22x16x4_sealed_material">
+    <color rgba="0.811765 0.858824 0.898039 1" />
+  </material>
   <material name="ankle_left_material">
-    <color rgba="1 0.403922 0.121569 1" />
+    <color rgba="0.972549 0.529412 0.00392157 1" />
   </material>
   <material name="ankle_right_material">
-    <color rgba="1 0.403922 0.121569 1" />
+    <color rgba="0.972549 0.529412 0.00392157 1" />
   </material>
-  <material name="banana_pcb_locker_material">
-    <color rgba="0.647059 0.647059 0.647059 1" />
-  </material>
-  <material name="bearing_roll_material">
-    <color rgba="0.129412 0.152941 0.129412 1" />
+  <material name="bearing_f6700_material">
+    <color rgba="0.917647 0.917647 0.917647 1" />
   </material>
   <material name="bottom_head_shell_material">
-    <color rgba="1 0.403922 0.121569 1" />
+    <color rgba="0.972549 0.529412 0.00392157 1" />
   </material>
-  <material name="elec_rpi_robot_hat_pcb_material">
-    <color rgba="0.313725 0.486275 0.411765 1" />
+  <material name="cable_guide_material">
+    <color rgba="0.262745 0.282353 0.301961 1" />
+  </material>
+  <material name="eye_material">
+    <color rgba="1 0.756863 0.054902 1" />
   </material>
   <material name="face_part_material">
-    <color rgba="0.67451 0.639216 0.603922 1" />
+    <color rgba="0.8 0.776471 0.713725 1" />
   </material>
-  <material name="foot_left_material">
-    <color rgba="1 0.403922 0.121569 1" />
-  </material>
-  <material name="foot_right_material">
-    <color rgba="1 0.403922 0.121569 1" />
-  </material>
-  <material name="hip_l_material">
-    <color rgba="0.67451 0.639216 0.603922 1" />
-  </material>
-  <material name="jaw_material">
-    <color rgba="1 0.403922 0.121569 1" />
-  </material>
-  <material name="jaw_soft_material">
-    <color rgba="0.85098 0.756863 0.866667 1" />
-  </material>
-  <material name="left_shell_material">
+  <material name="flash_lens_material">
     <color rgba="0.8 0.8 0.8 1" />
   </material>
-  <material name="leg_material">
-    <color rgba="0.67451 0.639216 0.603922 1" />
+  <material name="foot_left_material">
+    <color rgba="0.972549 0.529412 0.00392157 1" />
   </material>
-  <material name="lens_material">
-    <color rgba="0.262745 0.282353 0.301961 1" />
+  <material name="foot_right_material">
+    <color rgba="0.972549 0.529412 0.00392157 1" />
   </material>
-  <material name="m12_lens_holder_material">
-    <color rgba="0.262745 0.282353 0.301961 1" />
+  <material name="hip_l_material">
+    <color rgba="0.8 0.776471 0.713725 1" />
   </material>
-  <material name="motor_support_material">
-    <color rgba="0.129412 0.152941 0.129412 1" />
+  <material name="jaw_material">
+    <color rgba="0.972549 0.529412 0.00392157 1" />
+  </material>
+  <material name="jaw_soft_material">
+    <color rgba="0.980392 0.713725 0.00392157 1" />
+  </material>
+  <material name="left_shell_material">
+    <color rgba="0.85098 0.85098 0.839216 1" />
+  </material>
+  <material name="leg_left_material">
+    <color rgba="0.8 0.776471 0.713725 1" />
+  </material>
+  <material name="leg_right_material">
+    <color rgba="0.8 0.776471 0.713725 1" />
   </material>
   <material name="neck_material">
-    <color rgba="0.67451 0.639216 0.603922 1" />
+    <color rgba="0.8 0.8 0.8 1" />
   </material>
   <material name="neck_pitch_material">
+    <color rgba="0.701961 0.682353 0.623529 1" />
+  </material>
+  <material name="np_f550_f570_3200mah_material">
     <color rgba="0.34902 0.376471 0.4 1" />
   </material>
-  <material name="noenoeil_material">
-    <color rgba="0.956863 0.686275 0.137255 1" />
-  </material>
-  <material name="np_f970_material">
-    <color rgba="0.301961 0.301961 0.301961 1" />
-  </material>
-  <material name="pcb__raspberry_pi_zero_2_w_material">
-    <color rgba="0.498039 0.498039 0.498039 1" />
-  </material>
   <material name="power_support_material">
-    <color rgba="0.67451 0.639216 0.603922 1" />
+    <color rgba="0.8 0.776471 0.713725 1" />
+  </material>
+  <material name="prt0001_material">
+    <color rgba="0.262745 0.282353 0.301961 1" />
   </material>
   <material name="right_shell_material">
     <color rgba="0.85098 0.85098 0.839216 1" />
   </material>
-  <material name="seeed_bearing__configuration__22x16x4_material">
-    <color rgba="0.811765 0.858824 0.898039 1" />
-  </material>
-  <material name="seeed_bearing__configuration_default_material">
-    <color rgba="0.811765 0.858824 0.898039 1" />
+  <material name="shaft_sleeve_material">
+    <color rgba="0.34902 0.376471 0.4 1" />
   </material>
   <material name="soft_mouth_top_material">
-    <color rgba="0.85098 0.756863 0.866667 1" />
+    <color rgba="0.980392 0.713725 0.00392157 1" />
   </material>
-  <material name="sole_left_material">
-    <color rgba="0.956863 0.686275 0.137255 1" />
+  <material name="sole_left__insert_molding_material">
+    <color rgba="0.980392 0.713725 0.00392157 1" />
   </material>
-  <material name="sole_right_material">
-    <color rgba="0.956863 0.686275 0.137255 1" />
+  <material name="sole_right__insert_molding_material">
+    <color rgba="0.980392 0.713725 0.00392157 1" />
   </material>
-  <material name="speaker_material">
-    <color rgba="0.294118 0.290196 0.290196 1" />
+  <material name="th_6p_l5_8_w5_8_p2_00_ls4_5_tl_material">
+    <color rgba="1 0.756863 0.054902 1" />
   </material>
   <material name="top_head_shell_material">
-    <color rgba="0.85098 0.85098 0.839216 1" />
+    <color rgba="0.901961 0.901961 0.901961 1" />
   </material>
   <material name="trunk_base_material">
-    <color rgba="0.129412 0.152941 0.129412 1" />
+    <color rgba="0.34902 0.376471 0.4 1" />
   </material>
   <material name="upper_leg_left_material">
     <color rgba="0.85098 0.85098 0.839216 1" />
@@ -107,167 +101,169 @@
   <material name="upper_leg_right_material">
     <color rgba="0.85098 0.85098 0.839216 1" />
   </material>
-  <material name="upper_leg_rigidity_plate_material">
-    <color rgba="0.67451 0.639216 0.603922 1" />
+  <material name="upper_leg_rigidity_plate_left_material">
+    <color rgba="0.8 0.776471 0.713725 1" />
   </material>
-  <material name="xl330_material">
+  <material name="upper_leg_rigidity_plate_right_material">
+    <color rgba="0.8 0.776471 0.713725 1" />
+  </material>
+  <material name="xl330_mg_material">
+    <color rgba="0.286275 0.286275 0.286275 1" />
+  </material>
+  <material name="xl330_pg_material">
     <color rgba="0.286275 0.286275 0.286275 1" />
   </material>
   <material name="yaw2roll_material">
-    <color rgba="0.129412 0.152941 0.129412 1" />
+    <color rgba="0.34902 0.376471 0.4 1" />
+  </material>
+  <material name="yaw_bearing_surface_material">
+    <color rgba="0.262745 0.282353 0.301961 1" />
   </material>
   <material name="yaw_roll_motion_material">
-    <color rgba="0.129412 0.152941 0.129412 1" />
+    <color rgba="0.768627 0.886275 0.952941 1" />
   </material>
   <link name="base_link" />
   <link name="trunk_base">
     <inertial>
-      <origin xyz="-0.0226332 -2.70828e-05 0.00280064" rpy="0 0 0" />
-      <mass value="0.199224" />
-      <inertia ixx="0.000123975" iyy="0.000145931" izz="0.000115351" ixy="7.1651e-08" ixz="-2.06915e-05" iyz="1.32429e-07" />
+      <origin xyz="-0.0199039 -1.87539e-05 0.00353488" rpy="0 0 0" />
+      <mass value="0.220155" />
+      <inertia ixx="0.000151422" iyy="0.000174952" izz="0.000136139" ixy="-1.23775e-07" ixz="-2.9212e-05" iyz="7.2612e-08" />
     </inertial>
     <xacro:if value="$(arg with_visual_meshes)">
-      <visual name="trunk_base_visual_0">
-        <origin xyz="0.006 0.0175 -0.005" rpy="0 0 0" />
-        <geometry>
-          <mesh filename="package://microduck_description/meshes/seeed_bearing__configuration__22x16x4.stl" />
-        </geometry>
-        <material name="seeed_bearing__configuration__22x16x4_material" />
-      </visual>
       <visual name="trunk_base_visual_1">
-        <origin xyz="0.004 -0.0005 -0.0175" rpy="0 0 1.57079632679" />
+        <origin xyz="0.00514386 0 -0.0175" rpy="0 0 1.57079632679" />
         <geometry>
           <mesh filename="package://microduck_description/meshes/right_shell.stl" />
         </geometry>
         <material name="right_shell_material" />
       </visual>
-      <visual name="trunk_base_visual_2">
-        <origin xyz="0.0042 0 -0.0175215" rpy="0 0 1.57079632679" />
+      <visual name="trunk_base_visual_0">
+        <origin xyz="-0.0348254 0 -0.00752904" rpy="3.12413937147 0 -1.57079632679" />
         <geometry>
-          <mesh filename="package://microduck_description/meshes/banana_pcb_locker.stl" />
+          <mesh filename="package://microduck_description/meshes/np_f550_f570_3200mah.stl" />
         </geometry>
-        <material name="banana_pcb_locker_material" />
+        <material name="np_f550_f570_3200mah_material" />
+      </visual>
+      <visual name="trunk_base_visual_2">
+        <origin xyz="0.00714386 -0.0175 -0.005" rpy="0 0 0" />
+        <geometry>
+          <mesh filename="package://microduck_description/meshes/22x16x4_bearing__configuration__22x16x4_sealed.stl" />
+        </geometry>
+        <material name="22x16x4_bearing__configuration__22x16x4_sealed_material" />
       </visual>
       <visual name="trunk_base_visual_3">
-        <origin xyz="0.004 0 -0.0175" rpy="0 0 1.57079632679" />
+        <origin xyz="0.00714386 0.0175 0.0115" rpy="-3.14159265359 -1.57079632679 0" />
         <geometry>
-          <mesh filename="package://microduck_description/meshes/trunk_base.stl" />
+          <mesh filename="package://microduck_description/meshes/xl330_pg.stl" />
         </geometry>
-        <material name="trunk_base_material" />
+        <material name="xl330_pg_material" />
       </visual>
       <visual name="trunk_base_visual_4">
-        <origin xyz="0.006 0.0175 0.0115" rpy="-3.14159265359 -1.57079632679 0" />
-        <geometry>
-          <mesh filename="package://microduck_description/meshes/xl330.stl" />
-        </geometry>
-        <material name="xl330_material" />
-      </visual>
-      <visual name="trunk_base_visual_5">
-        <origin xyz="0.004 0 -0.0175215" rpy="0 0 1.57079632679" />
-        <geometry>
-          <mesh filename="package://microduck_description/meshes/power_support.stl" />
-        </geometry>
-        <material name="power_support_material" />
-      </visual>
-      <visual name="trunk_base_visual_6">
-        <origin xyz="-0.0359693 0 -0.00385049" rpy="3.12413937147 0 -1.57079632679" />
-        <geometry>
-          <mesh filename="package://microduck_description/meshes/np_f970.stl" />
-        </geometry>
-        <material name="np_f970_material" />
-      </visual>
-      <visual name="trunk_base_visual_7">
-        <origin xyz="0.006 -0.0175 0.0115" rpy="-3.14159265359 -1.57079632679 0" />
-        <geometry>
-          <mesh filename="package://microduck_description/meshes/xl330.stl" />
-        </geometry>
-        <material name="xl330_material" />
-      </visual>
-      <visual name="trunk_base_visual_8">
-        <origin xyz="0.004 0 -0.0175785" rpy="0 0 1.57079632679" />
+        <origin xyz="0.00514386 0 -0.0175" rpy="0 0 1.57079632679" />
         <geometry>
           <mesh filename="package://microduck_description/meshes/left_shell.stl" />
         </geometry>
         <material name="left_shell_material" />
       </visual>
-      <visual name="trunk_base_visual_9">
-        <origin xyz="0.006 -0.0175 -0.005" rpy="0 0 0" />
+      <visual name="trunk_base_visual_5">
+        <origin xyz="-0.0228561 0 0.0545" rpy="1.57079632679 0 1.57079632679" />
         <geometry>
-          <mesh filename="package://microduck_description/meshes/seeed_bearing__configuration__22x16x4.stl" />
+          <mesh filename="package://microduck_description/meshes/shaft_sleeve.stl" />
         </geometry>
-        <material name="seeed_bearing__configuration__22x16x4_material" />
+        <material name="shaft_sleeve_material" />
+      </visual>
+      <visual name="trunk_base_visual_6">
+        <origin xyz="0.00514386 0 -0.0175" rpy="0 0 1.57079632679" />
+        <geometry>
+          <mesh filename="package://microduck_description/meshes/trunk_base.stl" />
+        </geometry>
+        <material name="trunk_base_material" />
+      </visual>
+      <visual name="trunk_base_visual_7">
+        <origin xyz="0.00714386 -0.0175 0.0115" rpy="-3.14159265359 -1.57079632679 0" />
+        <geometry>
+          <mesh filename="package://microduck_description/meshes/xl330_pg.stl" />
+        </geometry>
+        <material name="xl330_pg_material" />
+      </visual>
+      <visual name="trunk_base_visual_8">
+        <origin xyz="0.00514386 0 -0.0175" rpy="0 0 1.57079632679" />
+        <geometry>
+          <mesh filename="package://microduck_description/meshes/power_support.stl" />
+        </geometry>
+        <material name="power_support_material" />
+      </visual>
+      <visual name="trunk_base_visual_9">
+        <origin xyz="-0.0318561 0.0225 0.0347" rpy="0 0 0" />
+        <geometry>
+          <mesh filename="package://microduck_description/meshes/th_6p_l5_8_w5_8_p2_00_ls4_5_tl.stl" />
+        </geometry>
+        <material name="th_6p_l5_8_w5_8_p2_00_ls4_5_tl_material" />
+      </visual>
+      <visual name="trunk_base_visual_10">
+        <origin xyz="0.00714386 0.0175 -0.005" rpy="0 0 0" />
+        <geometry>
+          <mesh filename="package://microduck_description/meshes/22x16x4_bearing__configuration__22x16x4_sealed.stl" />
+        </geometry>
+        <material name="22x16x4_bearing__configuration__22x16x4_sealed_material" />
       </visual>
     </xacro:if>
     <xacro:if value="$(arg with_collision_meshes)">
       <collision name="trunk_base_collision_0">
-        <origin xyz="-0.0359693 0 -0.00385049" rpy="3.12413937147 0 -1.57079632679" />
+        <origin xyz="-0.0348254 0 -0.00752904" rpy="3.12413937147 0 -1.57079632679" />
         <geometry>
-          <mesh filename="package://microduck_description/meshes/np_f970.stl" />
+          <mesh filename="package://microduck_description/meshes/np_f550_f570_3200mah.stl" />
         </geometry>
       </collision>
     </xacro:if>
   </link>
   <link name="yaw2roll">
     <inertial>
-      <origin xyz="-8.8e-11 0.00099414 0.0168917" rpy="0 0 0" />
-      <mass value="0.0230406" />
-      <inertia ixx="4.1964e-06" iyy="3.41752e-06" izz="2.3265e-06" ixy="0" ixz="0" iyz="-5.0881e-08" />
+      <origin xyz="0.00194374 -3.17942e-06 0.01693" rpy="0 0 0" />
+      <mass value="0.028088" />
+      <inertia ixx="4.16319e-06" iyy="5.10129e-06" izz="3.08942e-06" ixy="-1.178e-09" ixz="5.0555e-08" iyz="1.633e-09" />
     </inertial>
     <xacro:if value="$(arg with_visual_meshes)">
       <visual name="yaw2roll_visual_0">
-        <origin xyz="-0.0175 -0.002 0.0125" rpy="3.14159265359 0 0" />
+        <origin xyz="-0.002 0.0175 0.0125" rpy="3.14159265359 0 -1.57079632679" />
         <geometry>
           <mesh filename="package://microduck_description/meshes/yaw2roll.stl" />
         </geometry>
         <material name="yaw2roll_material" />
       </visual>
       <visual name="yaw2roll_visual_1">
-        <origin xyz="0 0 0.0125" rpy="-3.14159265359 0 -1.57079632679" />
+        <origin xyz="0.0001 0 0.0125" rpy="3.14159265359 0 3.14159265359" />
         <geometry>
-          <mesh filename="package://microduck_description/meshes/xl330.stl" />
+          <mesh filename="package://microduck_description/meshes/xl330_pg.stl" />
         </geometry>
-        <material name="xl330_material" />
+        <material name="xl330_pg_material" />
       </visual>
       <visual name="yaw2roll_visual_2">
-        <origin xyz="0 0.0165 0.0125" rpy="1.57079632679 1.57079632679 0" />
+        <origin xyz="0.0166 0 0.0125" rpy="0 -1.57079632679 0" />
         <geometry>
-          <mesh filename="package://microduck_description/meshes/seeed_bearing__configuration__22x16x4.stl" />
+          <mesh filename="package://microduck_description/meshes/22x16x4_bearing__configuration__22x16x4_sealed.stl" />
         </geometry>
-        <material name="seeed_bearing__configuration__22x16x4_material" />
-      </visual>
-      <visual name="yaw2roll_visual_3">
-        <origin xyz="-0.0175 -0.002 0.0125" rpy="3.14159265359 0 0" />
-        <geometry>
-          <mesh filename="package://microduck_description/meshes/bearing_roll.stl" />
-        </geometry>
-        <material name="bearing_roll_material" />
+        <material name="22x16x4_bearing__configuration__22x16x4_sealed_material" />
       </visual>
     </xacro:if>
   </link>
   <joint name="left_hip_yaw" type="revolute">
     <parent link="trunk_base" />
     <child link="yaw2roll" />
-    <origin xyz="0.006 0.0175 -0.005" rpy="3.14159265359 0 1.57079632679" />
+    <origin xyz="0.00714386 0.0175 -0.005" rpy="3.14159265359 0 0" />
     <axis xyz="0 0 1" />
     <limit lower="-0.436332312999" upper="0.523598775598" effort="0.96" velocity="$(arg joint_velocity_limit)" />
     <dynamics damping="0.053" friction="0.0048" />
   </joint>
   <link name="hip_l">
     <inertial>
-      <origin xyz="0.014815 1.6179e-08 -0.00829992" rpy="0 0 0" />
-      <mass value="0.00618934" />
-      <inertia ixx="8.60626e-07" iyy="1.15753e-06" izz="6.51588e-07" ixy="1e-12" ixz="3.89882e-07" iyz="-1e-12" />
+      <origin xyz="-1.13606e-06 0.0113488 -0.00536263" rpy="0 0 0" />
+      <mass value="0.005234" />
+      <inertia ixx="9.62065e-07" iyy="5.83681e-07" izz="6.17974e-07" ixy="5.8e-11" ixz="-4e-11" iyz="3.24453e-07" />
     </inertial>
     <xacro:if value="$(arg with_visual_meshes)">
       <visual name="hip_l_visual_0">
-        <origin xyz="0.021 0 -0.0185" rpy="1.57079632679 0 1.57079632679" />
-        <geometry>
-          <mesh filename="package://microduck_description/meshes/seeed_bearing__configuration__22x16x4.stl" />
-        </geometry>
-        <material name="seeed_bearing__configuration__22x16x4_material" />
-      </visual>
-      <visual name="hip_l_visual_1">
-        <origin xyz="-0.0175 0 -0.0185" rpy="-1.57079632679 0 0" />
+        <origin xyz="0 -0.0175 -0.0185" rpy="-1.57079632679 0 1.57079632679" />
         <geometry>
           <mesh filename="package://microduck_description/meshes/hip_l.stl" />
         </geometry>
@@ -276,7 +272,7 @@
     </xacro:if>
     <xacro:if value="$(arg with_collision_meshes)">
       <collision name="hip_l_collision_0">
-        <origin xyz="-0.0175 0 -0.0185" rpy="-1.57079632679 0 0" />
+        <origin xyz="0 -0.0175 -0.0185" rpy="-1.57079632679 0 1.57079632679" />
         <geometry>
           <mesh filename="package://microduck_description/meshes/hip_l.stl" />
         </geometry>
@@ -286,411 +282,384 @@
   <joint name="left_hip_roll" type="revolute">
     <parent link="yaw2roll" />
     <child link="hip_l" />
-    <origin xyz="0 0.0165 0.0125" rpy="-1.57079632679 0 0" />
+    <origin xyz="0.0166 0 0.0125" rpy="-3.14159265359 -1.57079632679 0" />
     <axis xyz="0 0 1" />
     <limit lower="-0.383972435439" upper="0.383972435439" effort="0.96" velocity="$(arg joint_velocity_limit)" />
     <dynamics damping="0.053" friction="0.0048" />
   </joint>
   <link name="upper_leg_left">
     <inertial>
-      <origin xyz="0.006766 0.0228838 0.0134531" rpy="0 0 0" />
-      <mass value="0.0482067" />
-      <inertia ixx="1.68753e-05" iyy="1.03691e-05" izz="1.98269e-05" ixy="-4.41852e-06" ixz="2.27982e-07" iyz="3.89298e-07" />
+      <origin xyz="0.0221708 -0.00641174 0.016135" rpy="0 0 0" />
+      <mass value="0.065082" />
+      <inertia ixx="1.43578e-05" iyy="2.3148e-05" izz="2.60967e-05" ixy="5.92261e-06" ixz="-6.49376e-07" iyz="-7.79076e-07" />
     </inertial>
     <xacro:if value="$(arg with_visual_meshes)">
-      <visual name="upper_leg_left_visual_0">
-        <origin xyz="0 0 -0.0425" rpy="-1.57079632679 -1.57079632679 0" />
+      <visual name="upper_leg_left_visual_3">
+        <origin xyz="0 0 -0.0383" rpy="-3.14159265359 -1.57079632679 0" />
         <geometry>
           <mesh filename="package://microduck_description/meshes/upper_leg_left.stl" />
         </geometry>
         <material name="upper_leg_left_material" />
       </visual>
-      <visual name="upper_leg_left_visual_1">
-        <origin xyz="0.022 0.0357771 0.0125" rpy="-3.14159265359 -1.57079632679 0" />
+      <visual name="upper_leg_left_visual_0">
+        <origin xyz="0.0357771 -0.022 0.0165" rpy="1.57079632679 -1.57079632679 0" />
         <geometry>
-          <mesh filename="package://microduck_description/meshes/xl330.stl" />
+          <mesh filename="package://microduck_description/meshes/xl330_mg.stl" />
         </geometry>
-        <material name="xl330_material" />
+        <material name="xl330_mg_material" />
+      </visual>
+      <visual name="upper_leg_left_visual_1">
+        <origin xyz="0 0 -0.0385" rpy="-3.14159265359 -1.57079632679 0" />
+        <geometry>
+          <mesh filename="package://microduck_description/meshes/upper_leg_rigidity_plate_left.stl" />
+        </geometry>
+        <material name="upper_leg_rigidity_plate_left_material" />
       </visual>
       <visual name="upper_leg_left_visual_2">
-        <origin xyz="0 0 -0.0425" rpy="-1.57079632679 -1.57079632679 0" />
+        <origin xyz="0.0357771 -0.022 0.004" rpy="3.14159265359 0 -1.57079632679" />
         <geometry>
-          <mesh filename="package://microduck_description/meshes/upper_leg_rigidity_plate.stl" />
+          <mesh filename="package://microduck_description/meshes/22x16x4_bearing__configuration__22x16x4_sealed.stl" />
         </geometry>
-        <material name="upper_leg_rigidity_plate_material" />
-      </visual>
-      <visual name="upper_leg_left_visual_3">
-        <origin xyz="0.022 0.0357771 -0.004" rpy="0 0 3.14159265359" />
-        <geometry>
-          <mesh filename="package://microduck_description/meshes/seeed_bearing__configuration__22x16x4.stl" />
-        </geometry>
-        <material name="seeed_bearing__configuration__22x16x4_material" />
+        <material name="22x16x4_bearing__configuration__22x16x4_sealed_material" />
       </visual>
       <visual name="upper_leg_left_visual_4">
-        <origin xyz="0 0 0.0125" rpy="1.57079632679 -1.57079632679 0" />
+        <origin xyz="0 0 0.0165" rpy="0 -1.57079632679 0" />
         <geometry>
-          <mesh filename="package://microduck_description/meshes/xl330.stl" />
+          <mesh filename="package://microduck_description/meshes/xl330_mg.stl" />
         </geometry>
-        <material name="xl330_material" />
+        <material name="xl330_mg_material" />
+      </visual>
+      <visual name="upper_leg_left_visual_5">
+        <origin xyz="0 0 0.004" rpy="3.14159265359 0 3.14159265359" />
+        <geometry>
+          <mesh filename="package://microduck_description/meshes/22x16x4_bearing__configuration__22x16x4_sealed.stl" />
+        </geometry>
+        <material name="22x16x4_bearing__configuration__22x16x4_sealed_material" />
       </visual>
     </xacro:if>
   </link>
   <joint name="left_hip_pitch" type="revolute">
     <parent link="hip_l" />
     <child link="upper_leg_left" />
-    <origin xyz="0.025 0 -0.0185" rpy="-1.57079632679 0 -1.57079632679" />
+    <origin xyz="0 0.021 -0.0185" rpy="-1.57079632679 1.57079632679 0" />
     <axis xyz="0 0 1" />
     <limit lower="-1.57079632679" upper="1.57079632679" effort="0.96" velocity="$(arg joint_velocity_limit)" />
     <dynamics damping="0.053" friction="0.0048" />
   </joint>
-  <link name="leg">
+  <link name="leg_left">
     <inertial>
-      <origin xyz="-1.52e-10 0.0318937 -0.00953505" rpy="0 0 0" />
-      <mass value="0.0215844" />
-      <inertia ixx="5.25056e-06" iyy="2.15507e-06" izz="4.33925e-06" ixy="-1e-12" ixz="0" iyz="7.65005e-07" />
+      <origin xyz="0.0306362 0.000300167 -0.00911026" rpy="0 0 0" />
+      <mass value="0.02425" />
+      <inertia ixx="2.50131e-06" iyy="6.3746e-06" izz="5.36935e-06" ixy="-1.748e-08" ixz="1.07144e-06" iyz="-1.4848e-08" />
     </inertial>
     <xacro:if value="$(arg with_visual_meshes)">
-      <visual name="leg_visual_0">
-        <origin xyz="-0.022 0.0357771 0.0385" rpy="1.57079632679 1.57079632679 0" />
+      <visual name="leg_left_visual_0">
+        <origin xyz="0.0357771 0.022 0.038" rpy="3.14159265359 1.57079632679 0" />
         <geometry>
-          <mesh filename="package://microduck_description/meshes/leg.stl" />
+          <mesh filename="package://microduck_description/meshes/leg_left.stl" />
         </geometry>
-        <material name="leg_material" />
+        <material name="leg_left_material" />
       </visual>
-      <visual name="leg_visual_1">
-        <origin xyz="0 0.042 -0.0115" rpy="-1.57079632679 -1.57079632679 0" />
+      <visual name="leg_left_visual_1">
+        <origin xyz="0.042 0 -0.012" rpy="-3.14159265359 -1.57079632679 0" />
         <geometry>
-          <mesh filename="package://microduck_description/meshes/xl330.stl" />
+          <mesh filename="package://microduck_description/meshes/xl330_pg.stl" />
         </geometry>
-        <material name="xl330_material" />
+        <material name="xl330_pg_material" />
       </visual>
     </xacro:if>
     <xacro:if value="$(arg with_collision_meshes)">
-      <collision name="leg_collision_0">
-        <origin xyz="-0.022 0.0357771 0.0385" rpy="1.57079632679 1.57079632679 0" />
+      <collision name="leg_left_collision_0">
+        <origin xyz="0.0357771 0.022 0.038" rpy="3.14159265359 1.57079632679 0" />
         <geometry>
-          <mesh filename="package://microduck_description/meshes/leg.stl" />
+          <mesh filename="package://microduck_description/meshes/leg_left.stl" />
         </geometry>
       </collision>
     </xacro:if>
   </link>
   <joint name="left_knee" type="revolute">
     <parent link="upper_leg_left" />
-    <child link="leg" />
-    <origin xyz="0.022 0.0357771 -0.004" rpy="3.14159265359 0 1.57079632679" />
+    <child link="leg_left" />
+    <origin xyz="0.0357771 -0.022 0" rpy="3.14159265359 0 -1.57079632679" />
     <axis xyz="0 0 1" />
     <limit lower="-1.57079632679" upper="1.57079632679" effort="0.96" velocity="$(arg joint_velocity_limit)" />
     <dynamics damping="0.053" friction="0.0048" />
   </joint>
   <link name="ankle_left">
     <inertial>
-      <origin xyz="-0.00615742 -0.0137483 -0.0156585" rpy="0 0 0" />
-      <mass value="0.0300246" />
-      <inertia ixx="5.91525e-06" iyy="1.11534e-05" izz="7.74016e-06" ixy="-2.05354e-07" ixz="8.218e-08" iyz="5.6722e-08" />
+      <origin xyz="-0.00567296 -0.0134307 -0.0156558" rpy="0 0 0" />
+      <mass value="0.029302" />
+      <inertia ixx="6.75292e-06" iyy="1.16148e-05" izz="8.25579e-06" ixy="-3.76955e-07" ixz="9.0629e-08" iyz="1.00384e-07" />
     </inertial>
     <xacro:if value="$(arg with_visual_meshes)">
-      <visual name="ankle_left_visual_0">
-        <origin xyz="-0.022 0.00622291 -0.0647" rpy="-1.57079632679 -1.57079632679 0" />
+      <visual name="ankle_left_visual_3">
+        <origin xyz="-0.022 0.00622291 -0.0646" rpy="-1.57079632679 -1.57079632679 0" />
         <geometry>
-          <mesh filename="package://microduck_description/meshes/sole_left.stl" />
+          <mesh filename="package://microduck_description/meshes/sole_left__insert_molding.stl" />
         </geometry>
-        <material name="sole_left_material" />
+        <material name="sole_left__insert_molding_material" />
+      </visual>
+      <visual name="ankle_left_visual_0">
+        <origin xyz="-0.022 0.00622291 -0.0646" rpy="-1.57079632679 -1.57079632679 0" />
+        <geometry>
+          <mesh filename="package://microduck_description/meshes/bearing_f6700.stl" />
+        </geometry>
+        <material name="bearing_f6700_material" />
       </visual>
       <visual name="ankle_left_visual_1">
-        <origin xyz="-0.022 0.00622291 -0.0647" rpy="-1.57079632679 -1.57079632679 0" />
-        <geometry>
-          <mesh filename="package://microduck_description/meshes/foot_left.stl" />
-        </geometry>
-        <material name="foot_left_material" />
-      </visual>
-      <visual name="ankle_left_visual_2">
-        <origin xyz="0 0 -0.0322" rpy="0 0 3.14159265359" />
-        <geometry>
-          <mesh filename="package://microduck_description/meshes/seeed_bearing__configuration_default.stl" />
-        </geometry>
-        <material name="seeed_bearing__configuration_default_material" />
-      </visual>
-      <visual name="ankle_left_visual_3">
-        <origin xyz="-0.022 0.00622291 -0.0647" rpy="-1.57079632679 -1.57079632679 0" />
+        <origin xyz="-0.022 0.00622291 -0.0646" rpy="-1.57079632679 -1.57079632679 0" />
         <geometry>
           <mesh filename="package://microduck_description/meshes/ankle_left.stl" />
         </geometry>
         <material name="ankle_left_material" />
       </visual>
+      <visual name="ankle_left_visual_2">
+        <origin xyz="-0.022 0.00622291 -0.0646" rpy="-1.57079632679 -1.57079632679 0" />
+        <geometry>
+          <mesh filename="package://microduck_description/meshes/foot_left.stl" />
+        </geometry>
+        <material name="foot_left_material" />
+      </visual>
     </xacro:if>
     <xacro:if value="$(arg with_collision_meshes)">
       <collision name="ankle_left_collision_0">
-        <origin xyz="-0.022 0.00622291 -0.0647" rpy="-1.57079632679 -1.57079632679 0" />
+        <origin xyz="-0.022 0.00622291 -0.0646" rpy="-1.57079632679 -1.57079632679 0" />
         <geometry>
-          <mesh filename="package://microduck_description/meshes/sole_left.stl" />
+          <mesh filename="package://microduck_description/meshes/sole_left__insert_molding.stl" />
         </geometry>
       </collision>
     </xacro:if>
   </link>
   <joint name="left_ankle" type="revolute">
-    <parent link="leg" />
+    <parent link="leg_left" />
     <child link="ankle_left" />
-    <origin xyz="0 0.042 -0.026" rpy="-3.14159265359 0 0" />
+    <origin xyz="0.042 0 -0.0265" rpy="3.14159265359 0 -1.57079632679" />
     <axis xyz="0 0 1" />
     <limit lower="-1.57079632679" upper="1.57079632679" effort="0.96" velocity="$(arg joint_velocity_limit)" />
     <dynamics damping="0.053" friction="0.0048" />
   </joint>
-  <link name="neck">
+  <link name="cable_guide">
     <inertial>
-      <origin xyz="0 -0.025 0.0141665" rpy="0 0 0" />
-      <mass value="0.0368414" />
-      <inertia ixx="1.72925e-05" iyy="3.12694e-06" izz="1.63707e-05" ixy="0" ixz="0" iyz="0" />
+      <origin xyz="0.000728261 -0.0236875 0.0154416" rpy="0 0 0" />
+      <mass value="0.048732" />
+      <inertia ixx="2.03047e-05" iyy="4.9646e-06" izz="1.90747e-05" ixy="3.7446e-08" ixz="-2.30737e-07" iyz="7.6215e-08" />
     </inertial>
     <xacro:if value="$(arg with_visual_meshes)">
-      <visual name="neck_visual_0">
-        <origin xyz="0.022 0.05 0.028" rpy="1.57079632679 1.57079632679 0" />
+      <visual name="cable_guide_visual_3">
+        <origin xyz="0.0219925 0.0499771 0.003" rpy="1.57079632679 1.57079632679 0" />
         <geometry>
           <mesh filename="package://microduck_description/meshes/neck.stl" />
         </geometry>
         <material name="neck_material" />
       </visual>
-      <visual name="neck_visual_1">
+      <visual name="cable_guide_visual_0">
         <origin xyz="0 0 0.0145" rpy="-1.57079632679 -1.57079632679 0" />
         <geometry>
-          <mesh filename="package://microduck_description/meshes/xl330.stl" />
+          <mesh filename="package://microduck_description/meshes/xl330_mg.stl" />
         </geometry>
-        <material name="xl330_material" />
+        <material name="xl330_mg_material" />
       </visual>
-      <visual name="neck_visual_2">
-        <origin xyz="0 -0.05 0.0145" rpy="1.57079632679 -1.57079632679 0" />
+      <visual name="cable_guide_visual_1">
+        <origin xyz="0.0219921 0.0500906 0.01" rpy="1.57079632679 1.57079632679 0" />
         <geometry>
-          <mesh filename="package://microduck_description/meshes/xl330.stl" />
+          <mesh filename="package://microduck_description/meshes/cable_guide.stl" />
         </geometry>
-        <material name="xl330_material" />
+        <material name="cable_guide_material" />
       </visual>
-      <visual name="neck_visual_3">
-        <origin xyz="0.022 0.05 0.003" rpy="1.57079632679 1.57079632679 0" />
+      <visual name="cable_guide_visual_2">
+        <origin xyz="-7.482e-06 -0.0500229 0.0145" rpy="1.57079632679 -1.57079632679 0" />
         <geometry>
-          <mesh filename="package://microduck_description/meshes/neck.stl" />
+          <mesh filename="package://microduck_description/meshes/xl330_pg.stl" />
         </geometry>
-        <material name="neck_material" />
+        <material name="xl330_pg_material" />
       </visual>
     </xacro:if>
   </link>
   <joint name="neck_pitch" type="revolute">
     <parent link="trunk_base" />
-    <child link="neck" />
-    <origin xyz="0.026 0.0145 0.0324215" rpy="-1.57079632679 0 3.14159265359" />
+    <child link="cable_guide" />
+    <origin xyz="0.0271439 0.0145 0.0325" rpy="-1.57079632679 0 3.14159265359" />
     <axis xyz="0 0 1" />
     <limit lower="-1.57079632679" upper="1.0471975512" effort="0.96" velocity="$(arg joint_velocity_limit)" />
     <dynamics damping="0.053" friction="0.0048" />
   </joint>
   <link name="neck_pitch">
     <inertial>
-      <origin xyz="-6.533e-09 0.0116641 -0.0145" rpy="0 0 0" />
-      <mass value="0.00572" />
-      <inertia ixx="1.09186e-06" iyy="9.66855e-07" izz="5.12111e-07" ixy="0" ixz="0" iyz="0" />
+      <origin xyz="5.47e-10 -0.00731749 -0.0147481" rpy="0 0 0" />
+      <mass value="0.006309" />
+      <inertia ixx="1.47561e-06" iyy="1.21399e-06" izz="5.5862e-07" ixy="0" ixz="-3e-12" iyz="9.496e-09" />
     </inertial>
     <xacro:if value="$(arg with_visual_meshes)">
-      <visual name="neck_pitch_visual_0">
-        <origin xyz="0 0.0287931 -0.0145" rpy="-1.57079632679 -1.57079632679 0" />
+      <visual name="neck_pitch_visual_1">
+        <origin xyz="0 -0.0287931 -0.0146" rpy="1.57079632679 -1.57079632679 0" />
         <geometry>
           <mesh filename="package://microduck_description/meshes/neck_pitch.stl" />
         </geometry>
         <material name="neck_pitch_material" />
       </visual>
-      <visual name="neck_pitch_visual_1">
-        <origin xyz="0 0.0207931 -0.0145" rpy="1.57079632679 0 0" />
+      <visual name="neck_pitch_visual_0">
+        <origin xyz="-0.05 -0.022 -0.0146" rpy="-3.14159265359 -1.57079632679 0" />
         <geometry>
-          <mesh filename="package://microduck_description/meshes/seeed_bearing__configuration__22x16x4.stl" />
+          <mesh filename="package://microduck_description/meshes/shaft_sleeve.stl" />
         </geometry>
-        <material name="seeed_bearing__configuration__22x16x4_material" />
+        <material name="shaft_sleeve_material" />
       </visual>
     </xacro:if>
   </link>
   <joint name="head_pitch" type="revolute">
-    <parent link="neck" />
+    <parent link="cable_guide" />
     <child link="neck_pitch" />
-    <origin xyz="0 -0.05 0" rpy="3.14159265359 0 0" />
+    <origin xyz="-7.482e-06 -0.0500229 0" rpy="3.14159265359 0 3.14159265359" />
     <axis xyz="0 0 1" />
     <limit lower="-1.57079632679" upper="1.57079632679" effort="0.96" velocity="$(arg joint_velocity_limit)" />
     <dynamics damping="0.053" friction="0.0048" />
   </joint>
-  <link name="yaw_roll_motion">
+  <link name="yaw_bearing_surface">
     <inertial>
-      <origin xyz="-0.000166657 -0.00500964 0.0178065" rpy="0 0 0" />
-      <mass value="0.0486" />
-      <inertia ixx="6.97903e-06" iyy="8.10293e-06" izz="9.57884e-06" ixy="3.21657e-07" ixz="-3.4797e-08" iyz="3.4295e-07" />
+      <origin xyz="-0.00614975 0.000437311 0.0160437" rpy="0 0 0" />
+      <mass value="0.032476" />
+      <inertia ixx="4.52068e-06" iyy="5.52286e-06" izz="4.97382e-06" ixy="-6.9286e-08" ixz="3.05718e-07" iyz="-3.9973e-08" />
     </inertial>
     <xacro:if value="$(arg with_visual_meshes)">
-      <visual name="yaw_roll_motion_visual_0">
-        <origin xyz="0 0 0.01" rpy="0 0 1.57079632679" />
+      <visual name="yaw_bearing_surface_visual_2">
+        <origin xyz="0 0 0.012" rpy="0 0 0" />
+        <geometry>
+          <mesh filename="package://microduck_description/meshes/yaw_bearing_surface.stl" />
+        </geometry>
+        <material name="yaw_bearing_surface_material" />
+      </visual>
+      <visual name="yaw_bearing_surface_visual_0">
+        <origin xyz="0 0 0.012" rpy="0 0 0" />
         <geometry>
           <mesh filename="package://microduck_description/meshes/yaw_roll_motion.stl" />
         </geometry>
         <material name="yaw_roll_motion_material" />
       </visual>
-      <visual name="yaw_roll_motion_visual_1">
-        <origin xyz="0 0 0.0145" rpy="-1.57079632679 -1.57079632679 0" />
+      <visual name="yaw_bearing_surface_visual_1">
+        <origin xyz="0 0 0.0165" rpy="3.14159265359 -1.57079632679 0" />
         <geometry>
-          <mesh filename="package://microduck_description/meshes/xl330.stl" />
+          <mesh filename="package://microduck_description/meshes/xl330_pg.stl" />
         </geometry>
-        <material name="xl330_material" />
+        <material name="xl330_pg_material" />
       </visual>
-      <visual name="yaw_roll_motion_visual_2">
-        <origin xyz="-0.016 0 0.0145" rpy="0 -1.57079632679 0" />
+      <visual name="yaw_bearing_surface_visual_3">
+        <origin xyz="0 0 0" rpy="0 0 0" />
         <geometry>
-          <mesh filename="package://microduck_description/meshes/seeed_bearing__configuration__22x16x4.stl" />
+          <mesh filename="package://microduck_description/meshes/22x16x4_bearing__configuration__22x16x4_sealed.stl" />
         </geometry>
-        <material name="seeed_bearing__configuration__22x16x4_material" />
-      </visual>
-      <visual name="yaw_roll_motion_visual_3">
-        <origin xyz="0.018 0 0.0145" rpy="0 -1.57079632679 0" />
-        <geometry>
-          <mesh filename="package://microduck_description/meshes/seeed_bearing__configuration__22x16x4.stl" />
-        </geometry>
-        <material name="seeed_bearing__configuration__22x16x4_material" />
+        <material name="22x16x4_bearing__configuration__22x16x4_sealed_material" />
       </visual>
     </xacro:if>
   </link>
   <joint name="head_yaw" type="revolute">
     <parent link="neck_pitch" />
-    <child link="yaw_roll_motion" />
-    <origin xyz="0 0.0186931 -0.0145" rpy="1.57079632679 0 3.14159265359" />
+    <child link="yaw_bearing_surface" />
+    <origin xyz="0 -0.0167931 -0.0146" rpy="1.57079632679 -1.57079632679 0" />
     <axis xyz="0 0 1" />
     <limit lower="-2.96705972839" upper="2.96705972839" effort="0.96" velocity="$(arg joint_velocity_limit)" />
     <dynamics damping="0.053" friction="0.0048" />
   </joint>
-  <link name="jaw_soft">
+  <link name="bottom_head_shell">
     <inertial>
-      <origin xyz="0.00460523 0.00120047 -0.0324761" rpy="0 0 0" />
-      <mass value="0.188766" />
-      <inertia ixx="0.000320811" iyy="0.0002541" izz="0.000149882" ixy="-6.32293e-07" ixz="6.57153e-06" iyz="4.18477e-06" />
+      <origin xyz="0.000187147 -0.00915993 -0.0272873" rpy="0 0 0" />
+      <mass value="0.193322" />
+      <inertia ixx="0.000241568" iyy="0.000299723" izz="0.000128448" ixy="2.89549e-07" ixz="2.61862e-06" iyz="-2.37669e-05" />
     </inertial>
     <xacro:if value="$(arg with_visual_meshes)">
-      <visual name="jaw_soft_visual_0">
-        <origin xyz="0.0155 -9.13778e-05 -0.05548" rpy="-1.57079632679 0 -1.57079632679" />
-        <geometry>
-          <mesh filename="package://microduck_description/meshes/lens.stl" />
-        </geometry>
-        <material name="lens_material" />
-      </visual>
-      <visual name="jaw_soft_visual_1">
-        <origin xyz="-0.0045 -9.13778e-05 -0.0178" rpy="1.57079632679 0 1.57079632679" />
-        <geometry>
-          <mesh filename="package://microduck_description/meshes/face_part.stl" />
-        </geometry>
-        <material name="face_part_material" />
-      </visual>
-      <visual name="jaw_soft_visual_2">
-        <origin xyz="0.003 0.0255 -0.018" rpy="0 0 -1.57079632679" />
-        <geometry>
-          <mesh filename="package://microduck_description/meshes/xl330.stl" />
-        </geometry>
-        <material name="xl330_material" />
-      </visual>
-      <visual name="jaw_soft_visual_3">
-        <origin xyz="-0.0046 0 -0.0179996" rpy="1.57079632679 0 1.57079632679" />
-        <geometry>
-          <mesh filename="package://microduck_description/meshes/jaw_soft.stl" />
-        </geometry>
-        <material name="jaw_soft_material" />
-      </visual>
-      <visual name="jaw_soft_visual_4">
-        <origin xyz="-0.0045 0 -0.018" rpy="1.57079632679 0 1.57079632679" />
-        <geometry>
-          <mesh filename="package://microduck_description/meshes/motor_support.stl" />
-        </geometry>
-        <material name="motor_support_material" />
-      </visual>
-      <visual name="jaw_soft_visual_5">
-        <origin xyz="-0.0045 0 -0.018" rpy="1.57079632679 0 1.57079632679" />
+      <visual name="bottom_head_shell_visual_8">
+        <origin xyz="0 0.0044 -0.016" rpy="1.57079632679 0 0" />
         <geometry>
           <mesh filename="package://microduck_description/meshes/top_head_shell.stl" />
         </geometry>
         <material name="top_head_shell_material" />
       </visual>
-      <visual name="jaw_soft_visual_6">
-        <origin xyz="0 0 0.0145" rpy="-1.57079632679 -1.57079632679 0" />
+      <visual name="bottom_head_shell_visual_0">
+        <origin xyz="0 0 -0.03" rpy="3.14159265359 0 0" />
         <geometry>
-          <mesh filename="package://microduck_description/meshes/xl330.stl" />
+          <mesh filename="package://microduck_description/meshes/22x16x4_bearing__configuration__22x16x4_sealed.stl" />
         </geometry>
-        <material name="xl330_material" />
+        <material name="22x16x4_bearing__configuration__22x16x4_sealed_material" />
       </visual>
-      <visual name="jaw_soft_visual_7">
-        <origin xyz="0.0032 -0.04 -0.018" rpy="-1.57079632679 1.57079632679 0" />
+      <visual name="bottom_head_shell_visual_1">
+        <origin xyz="0 -0.000100355 0.0161943" rpy="-1.57079632679 -1.56206966743 -1.57079632679" />
         <geometry>
-          <mesh filename="package://microduck_description/meshes/seeed_bearing__configuration_default.stl" />
+          <mesh filename="package://microduck_description/meshes/xl330_pg.stl" />
         </geometry>
-        <material name="seeed_bearing__configuration_default_material" />
+        <material name="xl330_pg_material" />
       </visual>
-      <visual name="jaw_soft_visual_8">
-        <origin xyz="0.02694 0.0289936 -0.0519" rpy="0 0 -1.57079632679" />
+      <visual name="bottom_head_shell_visual_2">
+        <origin xyz="0 -0.0156 -0.0616" rpy="0 0 3.14159265359" />
         <geometry>
-          <mesh filename="package://microduck_description/meshes/elec_rpi_robot_hat_pcb.stl" />
+          <mesh filename="package://microduck_description/meshes/prt0001.stl" />
         </geometry>
-        <material name="elec_rpi_robot_hat_pcb_material" />
+        <material name="prt0001_material" />
       </visual>
-      <visual name="jaw_soft_visual_9">
-        <origin xyz="-0.00420071 1.7776e-08 -0.0180814" rpy="1.57079632679 0 1.57079632679" />
+      <visual name="bottom_head_shell_visual_3">
+        <origin xyz="0.0256 -0.0032 -0.016" rpy="0 0 -3.14159265359" />
+        <geometry>
+          <mesh filename="package://microduck_description/meshes/xl330_pg.stl" />
+        </geometry>
+        <material name="xl330_pg_material" />
+      </visual>
+      <visual name="bottom_head_shell_visual_4">
+        <origin xyz="3.172e-08 0.00440131 -0.0161508" rpy="1.57079632679 0 0" />
         <geometry>
           <mesh filename="package://microduck_description/meshes/soft_mouth_top.stl" />
         </geometry>
         <material name="soft_mouth_top_material" />
       </visual>
-      <visual name="jaw_soft_visual_10">
-        <origin xyz="-0.0045 -9.13778e-05 -0.0178" rpy="1.57079632679 0 1.57079632679" />
+      <visual name="bottom_head_shell_visual_5">
+        <origin xyz="0 0.0046 -0.016" rpy="1.57079632679 0 0" />
         <geometry>
-          <mesh filename="package://microduck_description/meshes/noenoeil.stl" />
+          <mesh filename="package://microduck_description/meshes/face_part.stl" />
         </geometry>
-        <material name="noenoeil_material" />
+        <material name="face_part_material" />
       </visual>
-      <visual name="jaw_soft_visual_11">
-        <origin xyz="-0.0045 0 -0.018" rpy="1.57079632679 0 1.57079632679" />
+      <visual name="bottom_head_shell_visual_6">
+        <origin xyz="0 0.0046 -0.016" rpy="1.57079632679 0 0" />
         <geometry>
-          <mesh filename="package://microduck_description/meshes/jaw.stl" />
+          <mesh filename="package://microduck_description/meshes/eye.stl" />
         </geometry>
-        <material name="jaw_material" />
+        <material name="eye_material" />
       </visual>
-      <visual name="jaw_soft_visual_12">
-        <origin xyz="-0.0043 0 -0.018" rpy="1.57079632679 0 1.57079632679" />
+      <visual name="bottom_head_shell_visual_7">
+        <origin xyz="0 0 0.004" rpy="3.14159265359 0 0" />
+        <geometry>
+          <mesh filename="package://microduck_description/meshes/22x16x4_bearing__configuration__22x16x4_sealed.stl" />
+        </geometry>
+        <material name="22x16x4_bearing__configuration__22x16x4_sealed_material" />
+      </visual>
+      <visual name="bottom_head_shell_visual_9">
+        <origin xyz="-0.0052 0.00322291 -0.038" rpy="1.57079632679 0 -3.14159265359" />
+        <geometry>
+          <mesh filename="package://microduck_description/meshes/bearing_f6700.stl" />
+        </geometry>
+        <material name="bearing_f6700_material" />
+      </visual>
+      <visual name="bottom_head_shell_visual_10">
+        <origin xyz="-0.024 -0.0226 -0.0737" rpy="-1.57079632679 0 1.57079632679" />
+        <geometry>
+          <mesh filename="package://microduck_description/meshes/flash_lens.stl" />
+        </geometry>
+        <material name="flash_lens_material" />
+      </visual>
+      <visual name="bottom_head_shell_visual_11">
+        <origin xyz="0 0.0045 -0.016" rpy="1.57079632679 0 0" />
         <geometry>
           <mesh filename="package://microduck_description/meshes/bottom_head_shell.stl" />
         </geometry>
         <material name="bottom_head_shell_material" />
       </visual>
-      <visual name="jaw_soft_visual_13">
-        <origin xyz="0.0155 -9.13778e-05 -0.05558" rpy="-1.57079632679 0 -1.57079632679" />
-        <geometry>
-          <mesh filename="package://microduck_description/meshes/m12_lens_holder.stl" />
-        </geometry>
-        <material name="m12_lens_holder_material" />
-      </visual>
-      <visual name="jaw_soft_visual_14">
-        <origin xyz="0.015435 -1.13778e-05 -0.06001" rpy="-1.57079632679 0 1.57079632679" />
-        <geometry>
-          <mesh filename="package://microduck_description/meshes/pcb__raspberry_pi_zero_2_w.stl" />
-        </geometry>
-        <material name="pcb__raspberry_pi_zero_2_w_material" />
-      </visual>
-      <visual name="jaw_soft_visual_15">
-        <origin xyz="0.01 -0.016786 0.0260226" rpy="1.57079632679 0 1.57079632679" />
-        <geometry>
-          <mesh filename="package://microduck_description/meshes/speaker.stl" />
-        </geometry>
-        <material name="speaker_material" />
-      </visual>
     </xacro:if>
     <xacro:if value="$(arg with_collision_meshes)">
-      <collision name="jaw_soft_collision_0">
-        <origin xyz="-0.0045 0 -0.018" rpy="1.57079632679 0 1.57079632679" />
+      <collision name="bottom_head_shell_collision_0">
+        <origin xyz="0 0.0044 -0.016" rpy="1.57079632679 0 0" />
         <geometry>
           <mesh filename="package://microduck_description/meshes/top_head_shell.stl" />
         </geometry>
       </collision>
-      <collision name="jaw_soft_collision_1">
-        <origin xyz="-0.0045 0 -0.018" rpy="1.57079632679 0 1.57079632679" />
-        <geometry>
-          <mesh filename="package://microduck_description/meshes/jaw.stl" />
-        </geometry>
-      </collision>
-      <collision name="jaw_soft_collision_2">
-        <origin xyz="-0.0043 0 -0.018" rpy="1.57079632679 0 1.57079632679" />
+      <collision name="bottom_head_shell_collision_1">
+        <origin xyz="0 0.0045 -0.016" rpy="1.57079632679 0 0" />
         <geometry>
           <mesh filename="package://microduck_description/meshes/bottom_head_shell.stl" />
         </geometry>
@@ -698,63 +667,95 @@
     </xacro:if>
   </link>
   <joint name="head_roll" type="revolute">
-    <parent link="yaw_roll_motion" />
-    <child link="jaw_soft" />
-    <origin xyz="-0.0179 0 0.0145" rpy="0 -1.57079632679 0" />
+    <parent link="yaw_bearing_surface" />
+    <child link="bottom_head_shell" />
+    <origin xyz="0 0.016 0.0165" rpy="-1.57079632679 0 0" />
     <axis xyz="0 0 1" />
     <limit lower="-0.436332312999" upper="0.436332312999" effort="0.96" velocity="$(arg joint_velocity_limit)" />
     <dynamics damping="0.053" friction="0.0048" />
   </joint>
-  <link name="bearing_roll">
+  <link name="jaw">
     <inertial>
-      <origin xyz="-8.8e-11 0.00099414 0.0168917" rpy="0 0 0" />
-      <mass value="0.0230406" />
-      <inertia ixx="4.1964e-06" iyy="3.41752e-06" izz="2.3265e-06" ixy="0" ixz="0" iyz="-5.0881e-08" />
+      <origin xyz="-0.0351299 -0.0140057 -0.0386668" rpy="0 0 0" />
+      <mass value="0.015752" />
+      <inertia ixx="1.62373e-05" iyy="2.13179e-05" izz="6.43306e-06" ixy="-1.32772e-06" ixz="-7.95684e-07" iyz="-3.11136e-07" />
     </inertial>
     <xacro:if value="$(arg with_visual_meshes)">
-      <visual name="bearing_roll_visual_0">
-        <origin xyz="-0.0175 -0.002 0.0125" rpy="3.14159265359 0 0" />
+      <visual name="jaw_visual_1">
+        <origin xyz="0 -0.0075 -0.0401" rpy="-1.57079632679 -1.57079632679 0" />
+        <geometry>
+          <mesh filename="package://microduck_description/meshes/jaw.stl" />
+        </geometry>
+        <material name="jaw_material" />
+      </visual>
+      <visual name="jaw_visual_0">
+        <origin xyz="0.0003 -0.00759739 -0.0401" rpy="-1.57079632679 -1.57079632679 0" />
+        <geometry>
+          <mesh filename="package://microduck_description/meshes/jaw_soft.stl" />
+        </geometry>
+        <material name="jaw_soft_material" />
+      </visual>
+    </xacro:if>
+    <xacro:if value="$(arg with_collision_meshes)">
+      <collision name="jaw_collision_0">
+        <origin xyz="0 -0.0075 -0.0401" rpy="-1.57079632679 -1.57079632679 0" />
+        <geometry>
+          <mesh filename="package://microduck_description/meshes/jaw.stl" />
+        </geometry>
+      </collision>
+    </xacro:if>
+  </link>
+  <joint name="mouth" type="revolute">
+    <parent link="bottom_head_shell" />
+    <child link="jaw" />
+    <origin xyz="0.0401 -0.0032 -0.016" rpy="-3.14159265359 -1.57079632679 0" />
+    <axis xyz="0 0 1" />
+    <limit lower="-0.0872664625997" upper="0.523598775598" effort="0.96" velocity="$(arg joint_velocity_limit)" />
+    <dynamics damping="0.053" friction="0.0048" />
+  </joint>
+  <link name="yaw2roll_2">
+    <inertial>
+      <origin xyz="0.00194374 5.74041e-05 0.01693" rpy="0 0 0" />
+      <mass value="0.028088" />
+      <inertia ixx="4.18548e-06" iyy="5.10129e-06" izz="3.11171e-06" ixy="1.141e-08" ixz="5.0555e-08" iyz="-6.144e-09" />
+    </inertial>
+    <xacro:if value="$(arg with_visual_meshes)">
+      <visual name="yaw2roll_2_visual_2">
+        <origin xyz="-0.002 0.0175 0.0125" rpy="3.14159265359 0 -1.57079632679" />
         <geometry>
           <mesh filename="package://microduck_description/meshes/yaw2roll.stl" />
         </geometry>
         <material name="yaw2roll_material" />
       </visual>
-      <visual name="bearing_roll_visual_1">
-        <origin xyz="0 0 0.0125" rpy="3.14159265359 0 -1.57079632679" />
+      <visual name="yaw2roll_2_visual_0">
+        <origin xyz="0.0001 0 0.0125" rpy="3.14159265359 0 3.14159265359" />
         <geometry>
-          <mesh filename="package://microduck_description/meshes/xl330.stl" />
+          <mesh filename="package://microduck_description/meshes/xl330_pg.stl" />
         </geometry>
-        <material name="xl330_material" />
+        <material name="xl330_pg_material" />
       </visual>
-      <visual name="bearing_roll_visual_2">
-        <origin xyz="-0.0175 -0.002 0.0125" rpy="3.14159265359 0 0" />
+      <visual name="yaw2roll_2_visual_1">
+        <origin xyz="0.0166 0 0.0125" rpy="0 -1.57079632679 0" />
         <geometry>
-          <mesh filename="package://microduck_description/meshes/bearing_roll.stl" />
+          <mesh filename="package://microduck_description/meshes/22x16x4_bearing__configuration__22x16x4_sealed.stl" />
         </geometry>
-        <material name="bearing_roll_material" />
-      </visual>
-      <visual name="bearing_roll_visual_3">
-        <origin xyz="0 0.0165 0.0125" rpy="1.57079632679 1.57079632679 0" />
-        <geometry>
-          <mesh filename="package://microduck_description/meshes/seeed_bearing__configuration__22x16x4.stl" />
-        </geometry>
-        <material name="seeed_bearing__configuration__22x16x4_material" />
+        <material name="22x16x4_bearing__configuration__22x16x4_sealed_material" />
       </visual>
     </xacro:if>
   </link>
   <joint name="right_hip_yaw" type="revolute">
     <parent link="trunk_base" />
-    <child link="bearing_roll" />
-    <origin xyz="0.006 -0.0175 -0.005" rpy="-3.14159265359 0 1.57079632679" />
+    <child link="yaw2roll_2" />
+    <origin xyz="0.00714386 -0.0175 -0.005" rpy="3.14159265359 0 0" />
     <axis xyz="0 0 1" />
     <limit lower="-0.523598775598" upper="0.436332312999" effort="0.96" velocity="$(arg joint_velocity_limit)" />
     <dynamics damping="0.053" friction="0.0048" />
   </joint>
   <link name="hip_l_2">
     <inertial>
-      <origin xyz="0.014815 1.6212e-08 -0.00829992" rpy="0 0 0" />
-      <mass value="0.00618934" />
-      <inertia ixx="8.60626e-07" iyy="1.15753e-06" izz="6.51588e-07" ixy="1e-12" ixz="3.89882e-07" iyz="-1e-12" />
+      <origin xyz="0.0113488 1.13604e-06 -0.00536263" rpy="0 0 0" />
+      <mass value="0.005234" />
+      <inertia ixx="5.83681e-07" iyy="9.62065e-07" izz="6.17974e-07" ixy="-5.8e-11" ixz="3.24453e-07" iyz="4e-11" />
     </inertial>
     <xacro:if value="$(arg with_visual_meshes)">
       <visual name="hip_l_2_visual_0">
@@ -763,13 +764,6 @@
           <mesh filename="package://microduck_description/meshes/hip_l.stl" />
         </geometry>
         <material name="hip_l_material" />
-      </visual>
-      <visual name="hip_l_2_visual_1">
-        <origin xyz="0.025 0 -0.0185" rpy="1.57079632679 0 -1.57079632679" />
-        <geometry>
-          <mesh filename="package://microduck_description/meshes/seeed_bearing__configuration__22x16x4.stl" />
-        </geometry>
-        <material name="seeed_bearing__configuration__22x16x4_material" />
       </visual>
     </xacro:if>
     <xacro:if value="$(arg with_collision_meshes)">
@@ -782,153 +776,160 @@
     </xacro:if>
   </link>
   <joint name="right_hip_roll" type="revolute">
-    <parent link="bearing_roll" />
+    <parent link="yaw2roll_2" />
     <child link="hip_l_2" />
-    <origin xyz="0 0.0165 0.0125" rpy="1.57079632679 0 3.14159265359" />
+    <origin xyz="0.0166 0 0.0125" rpy="1.57079632679 0 1.57079632679" />
     <axis xyz="0 0 1" />
     <limit lower="-0.383972435439" upper="0.383972435439" effort="0.96" velocity="$(arg joint_velocity_limit)" />
     <dynamics damping="0.053" friction="0.0048" />
   </joint>
   <link name="upper_leg_right">
     <inertial>
-      <origin xyz="-0.006766 0.0228838 0.0134531" rpy="0 0 0" />
-      <mass value="0.0482067" />
-      <inertia ixx="1.68753e-05" iyy="1.03691e-05" izz="1.98269e-05" ixy="4.41852e-06" ixz="-2.27982e-07" iyz="3.89298e-07" />
+      <origin xyz="0.0221723 0.00645127 0.0161348" rpy="0 0 0" />
+      <mass value="0.065082" />
+      <inertia ixx="1.42872e-05" iyy="2.31498e-05" izz="2.60281e-05" ixy="-5.94145e-06" ixz="-6.49902e-07" iyz="7.55576e-07" />
     </inertial>
     <xacro:if value="$(arg with_visual_meshes)">
-      <visual name="upper_leg_right_visual_0">
-        <origin xyz="-0.022 0.0357771 0.0125" rpy="0 -1.57079632679 0" />
-        <geometry>
-          <mesh filename="package://microduck_description/meshes/xl330.stl" />
-        </geometry>
-        <material name="xl330_material" />
-      </visual>
       <visual name="upper_leg_right_visual_1">
-        <origin xyz="-0.022 0.0357771 0" rpy="3.14159265359 0 0" />
-        <geometry>
-          <mesh filename="package://microduck_description/meshes/seeed_bearing__configuration__22x16x4.stl" />
-        </geometry>
-        <material name="seeed_bearing__configuration__22x16x4_material" />
-      </visual>
-      <visual name="upper_leg_right_visual_2">
-        <origin xyz="0 0 0.0435" rpy="-1.57079632679 1.57079632679 0" />
-        <geometry>
-          <mesh filename="package://microduck_description/meshes/upper_leg_rigidity_plate.stl" />
-        </geometry>
-        <material name="upper_leg_rigidity_plate_material" />
-      </visual>
-      <visual name="upper_leg_right_visual_3">
-        <origin xyz="0 0 -0.0425" rpy="-1.57079632679 1.57079632679 0" />
+        <origin xyz="0 0 -0.0383" rpy="0 1.57079632679 0" />
         <geometry>
           <mesh filename="package://microduck_description/meshes/upper_leg_right.stl" />
         </geometry>
         <material name="upper_leg_right_material" />
       </visual>
-      <visual name="upper_leg_right_visual_4">
-        <origin xyz="0 0 0.0125" rpy="1.57079632679 -1.57079632679 0" />
+      <visual name="upper_leg_right_visual_0">
+        <origin xyz="0 0 -0.0385" rpy="0 1.57079632679 0" />
         <geometry>
-          <mesh filename="package://microduck_description/meshes/xl330.stl" />
+          <mesh filename="package://microduck_description/meshes/upper_leg_rigidity_plate_right.stl" />
         </geometry>
-        <material name="xl330_material" />
+        <material name="upper_leg_rigidity_plate_right_material" />
+      </visual>
+      <visual name="upper_leg_right_visual_2">
+        <origin xyz="0.0357771 0.022 0" rpy="0 0 1.57079632679" />
+        <geometry>
+          <mesh filename="package://microduck_description/meshes/22x16x4_bearing__configuration__22x16x4_sealed.stl" />
+        </geometry>
+        <material name="22x16x4_bearing__configuration__22x16x4_sealed_material" />
+      </visual>
+      <visual name="upper_leg_right_visual_3">
+        <origin xyz="0.0357771 0.022 0.0165" rpy="-1.57079632679 -1.57079632679 0" />
+        <geometry>
+          <mesh filename="package://microduck_description/meshes/xl330_mg.stl" />
+        </geometry>
+        <material name="xl330_mg_material" />
+      </visual>
+      <visual name="upper_leg_right_visual_4">
+        <origin xyz="0 0 0" rpy="0 0 -3.14159265359" />
+        <geometry>
+          <mesh filename="package://microduck_description/meshes/22x16x4_bearing__configuration__22x16x4_sealed.stl" />
+        </geometry>
+        <material name="22x16x4_bearing__configuration__22x16x4_sealed_material" />
+      </visual>
+      <visual name="upper_leg_right_visual_5">
+        <origin xyz="0 0 0.0165" rpy="0 -1.57079632679 0" />
+        <geometry>
+          <mesh filename="package://microduck_description/meshes/xl330_mg.stl" />
+        </geometry>
+        <material name="xl330_mg_material" />
       </visual>
     </xacro:if>
   </link>
   <joint name="right_hip_pitch" type="revolute">
     <parent link="hip_l_2" />
     <child link="upper_leg_right" />
-    <origin xyz="0.025 0 -0.0185" rpy="-1.57079632679 0 -1.57079632679" />
+    <origin xyz="0.021 0 -0.0185" rpy="0 1.57079632679 0" />
     <axis xyz="0 0 1" />
     <limit lower="-1.57079632679" upper="1.57079632679" effort="0.96" velocity="$(arg joint_velocity_limit)" />
     <dynamics damping="0.053" friction="0.0048" />
   </joint>
-  <link name="leg_2">
+  <link name="leg_right">
     <inertial>
-      <origin xyz="-0.0318937 -1.52e-10 -0.00953505" rpy="0 0 0" />
-      <mass value="0.0215844" />
-      <inertia ixx="2.15507e-06" iyy="5.25056e-06" izz="4.33925e-06" ixy="1e-12" ixz="-7.65005e-07" iyz="0" />
+      <origin xyz="0.0306357 -0.000352929 -0.00911035" rpy="0 0 0" />
+      <mass value="0.02425" />
+      <inertia ixx="2.5209e-06" iyy="6.37535e-06" izz="5.38979e-06" ixy="2.0455e-08" ixz="1.07155e-06" iyz="1.7545e-08" />
     </inertial>
     <xacro:if value="$(arg with_visual_meshes)">
-      <visual name="leg_2_visual_0">
-        <origin xyz="-0.042 0 -0.0115" rpy="0 -1.57079632679 0" />
+      <visual name="leg_right_visual_1">
+        <origin xyz="0.0357771 -0.022 0.038" rpy="0 -1.57079632679 0" />
         <geometry>
-          <mesh filename="package://microduck_description/meshes/xl330.stl" />
+          <mesh filename="package://microduck_description/meshes/leg_right.stl" />
         </geometry>
-        <material name="xl330_material" />
+        <material name="leg_right_material" />
       </visual>
-      <visual name="leg_2_visual_1">
-        <origin xyz="-0.0357771 -0.022 0.0385" rpy="0 1.57079632679 0" />
+      <visual name="leg_right_visual_0">
+        <origin xyz="0.042 0 -0.012" rpy="-3.14159265359 -1.57079632679 0" />
         <geometry>
-          <mesh filename="package://microduck_description/meshes/leg.stl" />
+          <mesh filename="package://microduck_description/meshes/xl330_pg.stl" />
         </geometry>
-        <material name="leg_material" />
+        <material name="xl330_pg_material" />
       </visual>
     </xacro:if>
     <xacro:if value="$(arg with_collision_meshes)">
-      <collision name="leg_2_collision_0">
-        <origin xyz="-0.0357771 -0.022 0.0385" rpy="0 1.57079632679 0" />
+      <collision name="leg_right_collision_0">
+        <origin xyz="0.0357771 -0.022 0.038" rpy="0 -1.57079632679 0" />
         <geometry>
-          <mesh filename="package://microduck_description/meshes/leg.stl" />
+          <mesh filename="package://microduck_description/meshes/leg_right.stl" />
         </geometry>
       </collision>
     </xacro:if>
   </link>
   <joint name="right_knee" type="revolute">
     <parent link="upper_leg_right" />
-    <child link="leg_2" />
-    <origin xyz="-0.022 0.0357771 -0.004" rpy="3.14159265359 0 0" />
+    <child link="leg_right" />
+    <origin xyz="0.0357771 0.022 0" rpy="-3.14159265359 0 1.57079632679" />
     <axis xyz="0 0 1" />
     <limit lower="-1.57079632679" upper="1.57079632679" effort="0.96" velocity="$(arg joint_velocity_limit)" />
     <dynamics damping="0.053" friction="0.0048" />
   </joint>
   <link name="ankle_right">
     <inertial>
-      <origin xyz="0.00615539 -0.0137482 -0.0156566" rpy="0 0 0" />
-      <mass value="0.0300251" />
-      <inertia ixx="5.91534e-06" iyy="1.11534e-05" izz="7.74015e-06" ixy="2.04877e-07" ixz="-8.2467e-08" iyz="5.7017e-08" />
+      <origin xyz="-0.00567115 0.01343 -0.0156543" rpy="0 0 0" />
+      <mass value="0.029302" />
+      <inertia ixx="6.75335e-06" iyy="1.16155e-05" izz="8.2561e-06" ixy="3.77214e-07" ixz="9.0312e-08" iyz="-1.00611e-07" />
     </inertial>
     <xacro:if value="$(arg with_visual_meshes)">
       <visual name="ankle_right_visual_0">
-        <origin xyz="0.022 0.00622291 -0.0647" rpy="-1.57079632679 1.57079632679 0" />
+        <origin xyz="-0.022 -0.00622291 -0.0646" rpy="1.57079632679 1.57079632679 0" />
+        <geometry>
+          <mesh filename="package://microduck_description/meshes/sole_right__insert_molding.stl" />
+        </geometry>
+        <material name="sole_right__insert_molding_material" />
+      </visual>
+      <visual name="ankle_right_visual_1">
+        <origin xyz="-0.022 -0.00622291 -0.0646" rpy="1.57079632679 1.57079632679 0" />
         <geometry>
           <mesh filename="package://microduck_description/meshes/ankle_right.stl" />
         </geometry>
         <material name="ankle_right_material" />
       </visual>
-      <visual name="ankle_right_visual_1">
-        <origin xyz="0.022 0.00622291 -0.0647" rpy="-1.57079632679 1.57079632679 0" />
-        <geometry>
-          <mesh filename="package://microduck_description/meshes/sole_right.stl" />
-        </geometry>
-        <material name="sole_right_material" />
-      </visual>
       <visual name="ankle_right_visual_2">
-        <origin xyz="0 0 -0.0292" rpy="3.14159265359 0 0" />
-        <geometry>
-          <mesh filename="package://microduck_description/meshes/seeed_bearing__configuration_default.stl" />
-        </geometry>
-        <material name="seeed_bearing__configuration_default_material" />
-      </visual>
-      <visual name="ankle_right_visual_3">
-        <origin xyz="0.022 0.00622291 -0.0647" rpy="-1.57079632679 1.57079632679 0" />
+        <origin xyz="-0.022 -0.00622291 -0.0646" rpy="1.57079632679 1.57079632679 0" />
         <geometry>
           <mesh filename="package://microduck_description/meshes/foot_right.stl" />
         </geometry>
         <material name="foot_right_material" />
       </visual>
+      <visual name="ankle_right_visual_3">
+        <origin xyz="-0.022 0.00622291 -0.0646" rpy="-1.57079632679 -1.57079632679 0" />
+        <geometry>
+          <mesh filename="package://microduck_description/meshes/bearing_f6700.stl" />
+        </geometry>
+        <material name="bearing_f6700_material" />
+      </visual>
     </xacro:if>
     <xacro:if value="$(arg with_collision_meshes)">
       <collision name="ankle_right_collision_0">
-        <origin xyz="0.022 0.00622291 -0.0647" rpy="-1.57079632679 1.57079632679 0" />
+        <origin xyz="-0.022 -0.00622291 -0.0646" rpy="1.57079632679 1.57079632679 0" />
         <geometry>
-          <mesh filename="package://microduck_description/meshes/sole_right.stl" />
+          <mesh filename="package://microduck_description/meshes/sole_right__insert_molding.stl" />
         </geometry>
       </collision>
     </xacro:if>
   </link>
   <joint name="right_ankle" type="revolute">
-    <parent link="leg_2" />
+    <parent link="leg_right" />
     <child link="ankle_right" />
-    <origin xyz="-0.042 0 -0.026" rpy="-3.14159265359 0 1.57079632679" />
+    <origin xyz="0.042 0 -0.0265" rpy="3.14159265359 0 1.57079632679" />
     <axis xyz="0 0 1" />
     <limit lower="-1.57079632679" upper="1.57079632679" effort="0.96" velocity="$(arg joint_velocity_limit)" />
     <dynamics damping="0.053" friction="0.0048" />

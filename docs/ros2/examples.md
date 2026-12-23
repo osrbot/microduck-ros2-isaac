@@ -56,7 +56,7 @@ ros2 launch microduck_examples rviz_motion_demo.launch.py
 ```
 
 The default `showcase` routine turns and nods the head, alternates the legs,
-and finishes with a bow. It loops so you can inspect the model and all 14 joint
+and finishes with a bow. It loops so you can inspect the model and all 15 joint
 connections.
 
 <div class="md-result-label">REAL RUN · RVIZ-ONLY EXAMPLE</div>
@@ -128,8 +128,7 @@ reset → look around → walk → turn → left kick → right kick
       → ground pick → sit → stand → reset
 ```
 
-RViz displays the 14 joint positions and `world → base_link` pose returned by
-Isaac. The terminal also reports each step, policy transition, and upright
+RViz displays all 15 positions from the bridge and the `world → base_link` pose. The bridge holds the beak closed for the bundled 14-joint USD. The terminal also reports each step, policy transition, and upright
 state.
 
 <div class="md-result-label">REAL RUN · ROS → ISAAC → RVIZ</div>

@@ -164,7 +164,9 @@ test -x "${ISAACLAB_DIR:-$HOME/rlgpu_ws/IsaacLab}/isaaclab.sh" \
 检查准备结果：
 
 ```bash
-test -s reference/policies/v7/manifest.json \
+test -s reference/policies/walking/velstand.onnx \
+  && test -s reference/policies/grasp/policy.onnx \
+  && test -s reference/policies/v7/manifest.json \
   && test -s reference/policies/v7/alpha_walking.onnx \
   && test -s reference/policies/isaac-legacy/alpha_sitstand.onnx \
   && echo "Upstream policies: OK"

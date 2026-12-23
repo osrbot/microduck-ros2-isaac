@@ -1,136 +1,113 @@
 # 模型与源码版本
 
-这页用来核对教程使用的源码和模型。首次安装按[环境准备](../guide/installation)操作；
-准备训练时，先完成[第 16 章](../guide/velstand-v8)的下载、训练和回放，再做[第 17 章](../guide/training-checkpoints)的调参练习。
+## 1. 先选要做的动作 {#versions}
 
-## 1. 现在选的是哪个版本？ {#versions}
-
-默认下载命令如下。需要核对某个文件的来源时，再展开版本表。
-
-::: details 查看源码、模型版本和存放位置
-
-| 输入 | 不可变版本 | 位置 |
+| 想做什么 | 从哪里开始 | 用哪套模型 |
 | --- | --- | --- |
-| MicroDuck RL | [`ceca01706143`](https://github.com/pollen-robotics/microduck_rl/commit/ceca01706143d729305baa94cbd8ab990979e325) | `reference/microduck_rl/` |
-| MicroDuck runtime | [`dec725c67ffb`](https://github.com/pollen-robotics/microduck/commit/dec725c67ffbbdde7f1de30f8c936b1bf9c1d70e) | `reference/microduck_runtime/` |
-| 教程默认策略集 | [`6677ec007142`](https://huggingface.co/pollen-robotics/microduck-policies/commit/6677ec007142bbaf05123a468f6ae58d13808786) | `reference/policies/v7/` |
-| 游乐场历史坐起策略 | [`590b986bd8c0`](https://github.com/pollen-robotics/microduck/commit/590b986bd8c0d50ae02cb3ea2f59c463b6828168) | `reference/policies/isaac-legacy/` |
-| 仓库自带历史 Isaac USD | [`d424a0c899f6`](https://github.com/pollen-robotics/microduck_rl/commit/d424a0c899f6b33cbd3daeb279913134349c0b63) | `assets/isaac/robot_allcollisions/` |
+| 拖滑块看鸭嘴开合 | [打开 RViz](../ros2/) | 仓库里的 15 关节 Xacro |
+| 走路、踢球、轮滑、叼方块 | [运行 MuJoCo](../guide/production) | 带活动下巴的模型，脚本按动作选择策略 |
+| 训练起身和转向 | [准备模型](../guide/velstand-v8)，再[继续训练](../guide/training-checkpoints) | 两章共用原来的 14 关节训练目录 |
+| 带鸭嘴的鸭子练翻滚 | [训练和录制](../guide/production#roll) | 15 关节 USD 和单独训练的翻滚权重 |
+| 复现 14 关节连续翻滚 | [回放和训练](../isaac/continuous-roll) | 自带的 14 关节 USD 和原来的权重 |
+| 在 Isaac Lab 练走路和张嘴 | [生成 USD 并试训](../isaac/training#production) | 独立的 15 关节 USD |
 
-表中为提交号缩写；`upstream.lock` 记录完整版本和每个下载文件的 SHA-256。下载器遇到有改动的源码 checkout 或哈希
-不一致的已有策略时会停止；先保留自己的修改，不要为了通过检查而删除它们。
-已有的 `reference/microduck/` 历史快照不动。
-
-:::
+在仓库根目录执行下面的命令，下载本教程使用的文件。已有项目先保存 `reference/` 里的源码改动，下载脚本遇到本地修改会停下来。
 
 ```bash
 ./scripts/fetch_upstream.sh
+./scripts/setup_mujoco_env.sh
 ```
 
-下载脚本使用 Python 3.11+，获取默认策略集的 10 个 ONNX、清单和模型卡，以及游乐场使用的历史坐起权重，
-共 13 个文件均检查哈希。runtime 源码放在参考目录，供需要时查阅。
+想知道上游最近有没有变化，单独运行下面这条命令。它只对比版本，不下载模型，也不改动当前环境。输出中 `changed` 表示该项有变化，`current` 表示与教程一致。
 
-### 11 月更新后的模型选择
+```bash
+./scripts/fetch_upstream.sh --check
+```
 
-继续使用表中的默认模型即可。2026 年 11 月 6 日，官方因后续实验模型在真机上表现较差，
-[恢复了之前的行走权重](https://github.com/pollen-robotics/microduck/commit/b3901367f96b0d8d5db8dc3f146c6616627179eb)。
-11 月 9 日核对文件哈希后，确认最新官方策略集的 10 个 ONNX 和 `manifest.json` 都与本教程默认下载的文件相同，
-无需重新下载或替换这些模型。
+::: details 核对下载文件
 
-想自己训练，从[第 16 章的环境准备](../guide/velstand-v8#sources)开始，按顺序下载训练文件。
-Isaac 游乐场使用的坐起模型仍按上表单独下载。
+`upstream.lock` 保存完整的提交号和策略文件校验值。下载时会逐个检查文件。
 
-::: details 本次核对的官方策略集
-官方策略集提交为 [`283771bcb369`](https://huggingface.co/pollen-robotics/microduck-policies/commit/283771bcb3690a0a94a288c108365d9b630d21e4)。
-其中 `velstand.onnx` 的 SHA-256 为 `ce894d30b3343036d499bfac1102bdaa58d59a21c1b58401ecb70fb6a2f63e0a`，
-与 `upstream.lock` 中的默认文件一致。
+| 文件 | 来源 | 本地目录 |
+| --- | --- | --- |
+| MJCF | [`5cb94acc14`](https://github.com/pollen-robotics/microduck_rl/commit/5cb94acc14fdaeca0e0e2b20e076b18761db0aaf) | `reference/microduck_rl/` |
+| 运行时 | [`40f02ee9a4`](https://github.com/pollen-robotics/microduck/commit/40f02ee9a4d21d5dd97a4194ff83a688341cf137) | `reference/microduck_runtime/` |
+| 舵机模型 | [`7aa9bb8c2d`](https://github.com/Rhoban/bam/commit/7aa9bb8c2d6d926fb60972e3de121893a3d7d6ec) | `reference/bam/` |
+| 行走和轮滑 | [`9a27b7ae49`](https://huggingface.co/pollen-robotics/microduck-policies/commit/9a27b7ae49d1d1fadfaeb8e0a4a783514319d8dc) | `reference/policies/walking/` |
+| 抓取 | [`2e8fe18565`](https://huggingface.co/pollen-robotics/microduck-object-grasp-v2/commit/2e8fe185656ea5f8a30472f8f9ccceaa47952194) | `reference/policies/grasp/` |
+| 游乐场和翻滚 | [`6677ec0071`](https://huggingface.co/pollen-robotics/microduck-policies/commit/6677ec007142bbaf05123a468f6ae58d13808786) | `reference/policies/v7/` |
+| 坐起 | [`590b986bd8`](https://github.com/pollen-robotics/microduck/commit/590b986bd8c0d50ae02cb3ea2f59c463b6828168) | `reference/policies/isaac-legacy/` |
 :::
 
-## 2. 先从 ROS 描述开始 {#ros-description}
+## 2. 核对 ROS 模型 {#ros-description}
 
-仓库内的 Xacro 和 38 个 STL 已来自所选的 10 月模型。按 [ROS 2 教程](../ros2/)构建和启动即可，
-这条路线不需要额外下载上游。14 关节接口不变。Humble 继续不加 `rviz_fullscreen:=true`，手动最大化 RViz。
-
-维护者需要重新生成描述时：
+用 Xacro 展开仓库里的机器人描述，然后对照 MJCF 检查各个部件的安装位置和角度。
 
 ```bash
-python3 scripts/generate_ros_description.py
-python3 scripts/validate_ros_mjcf_pose_parity.py
+mkdir -p work/production
+work/mujoco_env/bin/xacro ros2_ws/src/microduck_description/urdf/microduck.urdf.xacro \
+  > work/production/microduck.urdf
+work/mujoco_env/bin/python scripts/validate_ros_description.py \
+  --urdf work/production/microduck.urdf --output work/production/urdf.json
+work/mujoco_env/bin/python scripts/validate_ros_mjcf_pose_parity.py \
+  --output work/production/poses.json
 ```
 
-转换源现在是 **`robot_groundcontact.xml`**。它承接旧版选择性碰撞的 `robot_allcollisions.xml`。
-新版上游中同名的 `robot_allcollisions.xml` 已是全碰撞几何模型，不能按文件名直接互换。
-两者仍是 14 动作模型；下载新版 runtime 不会自动给本项目 ROS/ONNX 接口增加可控嘴部关节。
+两份报告末尾都应显示 `all_checks_pass` 为 `true`。`base_link` 是额外的坐标系，所以会看到 17 个 link，其中 16 个有质量。
 
-## 3. 用 MuJoCo 检查模型 {#policy-probe}
+## 3. 检查站立和行走 {#policy-probe}
 
-隔离环境使用 Python 3.12、MuJoCo 3.10.0、ONNX Runtime 1.24.4、NumPy 2.4.1。
-`setup_mujoco_env.sh` 优先用 `uv`，未安装时改用本地 `python3.12 -m venv` 与 pip，不替换系统 Python。
+运行一次 5 秒站立和一次 10 秒行走。
 
 ```bash
-./scripts/setup_mujoco_env.sh
-MICRODUCK_BASELINE_DIR="$PWD/artifacts/upstream-alignment/20261010" \
-  ./scripts/run_official_baseline.sh
-work/mujoco_env/bin/python scripts/run_mujoco_baseline.py \
-  --policy reference/policies/v7/velstand.onnx \
-  --duration 10 --vx 0.3 --action-scale 0.9 \
-  --output artifacts/upstream-alignment/20261010/velstand_groundcontact_probe.json
+./scripts/run_official_baseline.sh
 ```
 
-最后一条命令会在平地场景运行 10 秒，并保存报告。先检查模型能否加载、数值是否正常、结束时有没有站住。
-完整的起身和转向练习按第 16 章操作。
+打开 `work/production/` 下的两份动作报告。先看 `upright_at_end`，再比较 `final_root_xyz_m` 的第一项。站立时应接近零，行走时应明显增大。
 
-训练后的模型回放按[第 16 章](../guide/velstand-v8#evaluation)操作。
-按键没有反应或模型不动时，先看[MuJoCo 排错步骤](../troubleshooting#mujoco-not-walking)。
+## 4. 复用原来的动作 {#isaac-path}
 
-## 4. Isaac 教程里哪些变了？ {#isaac-path}
+14 关节翻滚用 `assets/isaac/robot_allcollisions/robot_allcollisions.usda`。新模型单独生成在 `work/production/microduck.usdc`。
+行走策略只输出 14 个动作时，程序按名称控制头颈和腿，单独控制鸭嘴。需要 15 个关节的策略无法加载到旧模型上。
 
-- 默认行走/站立仍是 `alpha_walking`/`alpha_stand`。这些文件与历史记录的哈希一致，只换了下载位置。
-- 游乐场默认保留历史 `alpha_sitstand`，下载器从原始不可变版本单独获取，放在
-  `reference/policies/isaac-legacy/`。这样默认使用的七个动作网络均与历史哈希一致。
-  更新后的坐起策略仍需重新检查 Isaac 中的动作和切换。
-- `velstand` 已下载，供单独测试。游乐场继续使用配套的行走、站立策略及切换参数。
-- `roulade.onnx` 与历史案例输入逐字节一致。教程路径已更新，原翻滚结果和 USD 不变。
+## 5. 本地检查结果 {#evidence}
 
-在已安装 Isaac Lab 的 Linux 主机中，从仓库根目录执行：
+| 项目 | 结果 |
+| --- | --- |
+| ROS 描述 | 15 个活动关节，39 个网格文件，108 处位姿与源模型匹配 |
+| OpenUSD | 16 个刚体，10 个有效碰撞面，总质量 0.820658 千克 |
+| MuJoCo 行走 | 10 秒后向前约 1.23 米，向右偏约 0.40 米，仍站立 |
+| 左脚、右脚踢球 | 分别在 0.5 秒内把球向前踢了约 40、39 厘米 |
+| 鸭嘴抓取 | 21 个摆放位置都在 3 秒结束时夹住方块并站稳 |
+
+抓取测试用了同一个 12 克方块。前方距离从 7 到 13 厘米，每次增加 1 厘米，横向分别偏右 2 厘米、居中、偏左 2 厘米。按这个顺序逐行运行，延迟种子用 101 到 121，策略直接读取坐标。
+
+## 6. 同一套动作在两个仿真器里走多远？ {#sim-comparison}
+
+在 Linux 上用同一份 `velstand.onnx`，把前进指令设为 0.3 米/秒，动作缩放设为 0.9，运行 10 秒。三次结束时鸭子都站着，实际路线有偏移。
+
+| 模型 | 前进 | 横向偏移 | 最大倾角 |
+| --- | ---: | ---: | ---: |
+| MuJoCo | 1.26 米 | 右偏 0.37 米 | 0.0814 弧度 |
+| Isaac 原生导入 | 1.22 米 | 左偏 0.80 米 | 0.0634 弧度 |
+| 直接导出的 `microduck.usdc` | 1.02 米 | 左偏 0.49 米 | 0.0428 弧度 |
+
+想对照这组数据，先运行第 3 步。装好 [Isaac 环境](../isaac/policy-playback)后，首次使用原生导入时运行 `./scripts/convert_mjcf_to_usd.sh`。已有 `robot_groundcontact.usda` 时跳过转换。
 
 ```bash
-export ISAACLAB_DIR=/path/to/IsaacLab
-./scripts/convert_mjcf_to_usd.sh
 ./scripts/run_isaac_policy.sh \
   --usd assets/isaac/robot_groundcontact/robot_groundcontact.usda \
-  --policy reference/policies/v7/alpha_stand.onnx \
-  --duration 5 --action-scale 1.0 \
-  --output artifacts/isaac/groundcontact/stand.json
+  --policy reference/policies/walking/velstand.onnx \
+  --duration 10 --vx 0.3 --action-scale 0.9 \
+  --output work/production/native-walk.json
+work/mujoco_env/bin/python scripts/compare_rollouts.py \
+  --mujoco work/production/mujoco_walk_vx_0_3_scale_0_9.json \
+  --isaac work/production/native-walk.json \
+  --output work/production/native-comparison.json
 ```
 
-下面的坐起测试供维护者使用，尚未完成运行验证。先确认新转换模型的站立和行走正常，再运行：
+如果你想测[直接导出的模型](../isaac/training#production)，把 `--usd` 换成 `work/production/microduck.usdc`，把两条命令里的 `native-` 都改成 `direct-` 再跑一遍。
 
-```bash
-./scripts/run_isaac_playground.sh \
-  --usd assets/isaac/robot_groundcontact/robot_groundcontact.usda \
-  --sitstand-policy reference/policies/v7/alpha_sitstand.onnx \
-  --follow-camera --viz kit
-```
+打开两份 `comparison.json` 结尾的报告，查看 `checks`。原生导入通过了 9 项检查。直接导出的模型通过 8 项，最大倾角比 MuJoCo 小 0.0386 弧度，差值超过 0.02 弧度的限值。方向偏移要单独看表中的横向距离。
 
-转换器生成独立的 `robot_groundcontact/` 候选目录；目录已存在时拒绝覆盖，也不会替换历史 USD。
-新生成的 USD 需要完成站立和行走测试后才能用于后续训练。坐起和动作切换也要单独检查。
-
-## 5. 2026-10-10 的检查记录 {#evidence}
-
-| 检查项 | 本地结果 |
-| --- | --- |
-| 不可变源码版本与 12 个下载哈希 | 已核对 |
-| 历史坐起下载与默认七个动作网络哈希 | 与历史基线一致 |
-| 10 个 ONNX 网络 | 声明的输入均为 61 维，输出均为 14 维 |
-| 生成的 ROS 描述 | 15 个物理 link + 无质量根节点，14 个可动关节；网格路径完整 |
-| MJCF→ROS 变换 | 比较 109 处，最大矩阵误差 `4.90e-12` |
-| `alpha_stand`，5 秒 | 有限值，结束时直立 |
-| `alpha_walking`，10 秒，vx 0.3 | 有限值，结束时直立；最终 xy 约 `[1.156, -0.214]` m |
-| `velstand`，10 秒，vx 0.3 | 有限值，结束时直立；最终 xy 约 `[1.189, -0.101]` m |
-| 历史 USD | 结构检查仍通过，文件内容未改动 |
-| 新版 USD / PhysX 回放 / ROS GUI | 本轮未运行 |
-
-报告在 `artifacts/upstream-alignment/20261010/`。以上测试只覆盖固定起点的短回放；
-长期行走、速度误差和抗扰表现还需要另外测试。更早的结果见[测试记录](./results)。
-网格与 XML/代码的许可划分见[许可说明](../project/licensing)。
+复现 39 圈的记录，请用[14 关节模型](../isaac/roll-validation)。带鸭嘴的模型有[单独的训练和测试](../guide/production#roll)。

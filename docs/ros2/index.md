@@ -1,14 +1,14 @@
 # Open MicroDuck in RViz with ROS 2
 
 This is the quickest full route. Build the package, see the whole duck in RViz,
-move all 14 joints, and read real `/joint_states` data. You do not need Isaac Sim
+move all 15 joints, and read real `/joint_states` data. You do not need Isaac Sim
 or a real robot.
 
 <div class="md-tutorial-meta" role="list" aria-label="Page overview">
   <div role="listitem"><span>Time</span><strong>10–15 minutes</strong></div>
   <div role="listitem"><span>Environment</span><strong>Ubuntu 24.04 + Jazzy</strong></div>
   <div role="listitem"><span>Windows</span><strong>1 terminal + 2 GUIs</strong></div>
-  <div role="listitem"><span>Result</span><strong>Complete model, 14 movable joints</strong></div>
+  <div role="listitem"><span>Result</span><strong>Complete model, 15 movable joints</strong></div>
 </div>
 
 <div class="md-tutorial-goals">
@@ -71,20 +71,13 @@ The path should end in `ros2_ws/install/microduck_description`. If the package i
 ros2 launch microduck_description view_microduck.launch.py
 ```
 
-This command keeps running, so the prompt does not return while RViz is open.
-**Leave Terminal A open.** RViz should show MicroDuck on the grid. Check these
-items before moving the camera:
+Leave Terminal A running. When RViz opens, look for `Global Status: Ok` on the left. Expand `Global Options` and check that `Fixed Frame` is set to `world`. If the duck is missing, make sure `MicroDuck` is checked.
 
-1. `RobotModel` has no red error.
-2. The head and body are connected.
-3. Both legs and both feet are visible.
-4. The grid remains stable with `base_link` as the fixed frame.
-
-<div class="md-result-label">REAL RUN · RVIZ IS OPEN</div>
+<div class="md-result-label">RViz · Home pose</div>
 
 <figure class="md-doc-figure">
-  <div class="md-doc-image-stage"><img src="/images/ros2-rviz-motion-demo.webp" alt="The ROS 2 motion example showing the complete MicroDuck in RViz" width="1400" height="900" loading="lazy"></div>
-  <figcaption><strong>Your duck should have all these parts.</strong>This image comes from the motion demo, so one leg is up. The command above opens the home pose.</figcaption>
+  <div class="md-doc-image-stage"><img src="/media/production/rviz-home.webp" alt="MicroDuck standing in RViz with its beak closed" width="1400" height="900" loading="lazy"></div>
+  <figcaption>In the home pose the beak is closed and both feet rest on the grid.</figcaption>
 </figure>
 
 <div class="md-checkpoint">
@@ -102,21 +95,17 @@ Press <kbd>Ctrl</kbd>+<kbd>C</kbd> in Terminal A, wait for the launch to stop, t
 ros2 launch microduck_description view_microduck.launch.py use_gui:=true
 ```
 
-RViz and Joint State Publisher should open:
+Place **Joint State Publisher** next to RViz so you can watch the duck as you move the sliders.
 
-1. Move `head_yaw` slightly and check that the head turns.
-2. Return it close to `0`.
-3. Move one knee and check that the matching leg bends.
-4. Click **Center**, or return the sliders to zero, to restore a recognizable pose.
+1. Find `mouth` just below `head_roll` and drag it right to about `0.40`. The lower beak opens by about 23°.
+2. Leave the beak open and move `head_yaw` left and right to turn the head.
+3. Click **Center** to center the sliders. Move `mouth` back to `0.40` for the next step.
 
-The slider range follows the URDF joint limits. Use this view to check joint
-positions; balance, gravity, and contacts are covered in the Isaac simulation.
+<div class="md-result-label">Joint sliders · Open beak</div>
 
-<div class="md-result-label">OFFICIAL UI REFERENCE · JOINT STATE PUBLISHER</div>
-
-<figure class="md-doc-figure md-jsp-figure">
-  <div class="md-doc-image-stage md-jsp-stage"><img src="/images/joint-state-publisher-gui-official.png" alt="Official ROS 2 Joint State Publisher slider window" width="272" height="194" loading="lazy"></div>
-  <figcaption><strong>The slider window follows this layout.</strong>This official ROS package screenshot uses the generic names <code>joint_A</code>, <code>joint_B</code>, and <code>joint_C</code>. MicroDuck shows 14 real joint names instead. Move one slider, then check the matching motion in RViz. <a href="https://github.com/ros/joint_state_publisher/tree/ros2/joint_state_publisher_gui">Image source: ROS joint_state_publisher_gui ↗</a></figcaption>
+<figure class="md-doc-figure">
+  <div class="md-doc-image-stage"><img src="/media/production/rviz-slider.webp" alt="The mouth slider reads 0.401 on the left and the beak opens in RViz on the right" width="1570" height="1080" loading="lazy"></div>
+  <figcaption>The slider uses radians. Here <code>mouth</code> reads 0.401. You can check the same value in the terminal in the next step.</figcaption>
 </figure>
 
 <div class="md-step-kicker"><strong>Terminal B · new terminal</strong></div>
@@ -134,21 +123,13 @@ source install/setup.bash
 ros2 topic echo /joint_states --once
 ```
 
-Replace `/path/to/microduck-ros2-isaac` with the real repository path. The
-command prints one YAML message and exits. Its shape is similar to:
+Use the path to your own `ros2_ws` directory on the first line. The command prints one message and exits.
 
-```yaml
-name: [left_hip_yaw, ..., right_ankle]
-position: [0.0, ..., 0.0]
-```
-
-The message contains `name` and `position`; `name` has 14 joints. Move a slider,
-press <kbd>↑</kbd> in the terminal to recall the command, and press <kbd>Enter</kbd> to confirm
-that the related position changes.
+Find `mouth` in `name` and read the matching entry in `position`. In this example it is the tenth entry and reads about `0.401`. Click **Center**, then press <kbd>↑</kbd> and <kbd>Enter</kbd> to repeat the last command. The value should return to near zero.
 
 <div class="md-checkpoint">
   <strong>ROS data looks good!</strong>
-  <p><code>/joint_states</code> returns all 14 joints and changes with the sliders. Both visualization and state publication now work.</p>
+  <p><code>/joint_states</code> returns all 15 joints and changes with the sliders. Both visualization and state publication now work.</p>
 </div>
 
 ## Optional: change launch settings

@@ -28,6 +28,7 @@ POLICY_JOINTS = (
     "head_pitch",
     "head_yaw",
     "head_roll",
+    "mouth",
     "right_hip_yaw",
     "right_hip_roll",
     "right_hip_pitch",
@@ -120,8 +121,10 @@ def load_fresh_playground_report(path: Path, started_wall_time: float) -> dict:
     ):
         raise RuntimeError("Isaac report did not record the ROS kick_left command")
     final = report.get("final")
-    if not isinstance(final, dict) or tuple(final.get("joint_names", ())) != POLICY_JOINTS:
-        raise RuntimeError("Isaac report does not preserve the 14-joint contract")
+    if not isinstance(final, dict) or tuple(final.get("joint_names", ())) not in (
+        POLICY_JOINTS, tuple(n for n in POLICY_JOINTS if n != "mouth")
+    ):
+        raise RuntimeError("Isaac report does not preserve a supported joint order")
     return report
 
 

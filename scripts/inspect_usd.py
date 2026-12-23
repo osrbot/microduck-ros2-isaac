@@ -37,18 +37,18 @@ EXPECTED_JOINTS = {
 EXPECTED_MASS_KG = 0.73724314
 EXPECTED_MESHES = 81
 EXPECTED_ENABLED_COLLISIONS = 10
-EXPECTED_DISABLED_COLLISIONS = 71
 
 
 def parse_args() -> argparse.Namespace:
     """Parse USD inventory options."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--usd", type=Path, default=DEFAULT_USD)
+    parser.add_argument("--production", action="store_true", help="Require the 15-servo model")
     parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
     return parser.parse_args()
 
 
-def inspect_stage(path: Path) -> dict[str, Any]:
+def inspect_stage(path: Path, production: bool = False) -> dict[str, Any]:
     """Return the composed USD articulation inventory."""
     stage = Usd.Stage.Open(str(path.resolve()), load=Usd.Stage.LoadAll)
     if stage is None:
@@ -93,6 +93,10 @@ def inspect_stage(path: Path) -> dict[str, Any]:
                     "lower_limit_deg": joint.GetLowerLimitAttr().Get(),
                     "upper_limit_deg": joint.GetUpperLimitAttr().Get(),
                     "axis": joint.GetAxisAttr().Get(),
+                    **({
+                        "armature": prim.GetAttribute("physxJoint:armature").Get(),
+                        "joint_friction": prim.GetAttribute("physxJoint:jointFriction").Get(),
+                    } if production else {}),
                 }
             )
 
@@ -102,6 +106,9 @@ def inspect_stage(path: Path) -> dict[str, Any]:
         for layer in stage.GetLayerStack(includeSessionLayers=False)
         if any(marker in layer.documentation for marker in ("/home/", "/tmp/"))
     )
+    expected_names = EXPECTED_JOINTS | ({"mouth"} if production else set())
+    expected_mass = 0.820658 if production else EXPECTED_MASS_KG
+    expected_meshes = 78 if production else EXPECTED_MESHES
     checks = {
         "default_prim": bool(default_prim and default_prim.IsValid()),
         "meters_per_unit": math.isclose(
@@ -115,16 +122,17 @@ def inspect_stage(path: Path) -> dict[str, Any]:
         ),
         "up_axis_z": UsdGeom.GetStageUpAxis(stage) == UsdGeom.Tokens.z,
         "one_articulation_root": len(articulation_roots) == 1,
-        "joint_names": joint_names == EXPECTED_JOINTS,
+        "joint_names": joint_names == expected_names and len(joints) == len(expected_names),
+        "body_count": len(rigid_bodies) == len(expected_names) + 1,
         "mass": math.isclose(
-            total_mass, EXPECTED_MASS_KG, rel_tol=0.0, abs_tol=2e-6
+            total_mass, expected_mass, rel_tol=0.0, abs_tol=2e-6
         ),
-        "mesh_count": len(meshes) == EXPECTED_MESHES,
-        "collision_api_count": len(collisions) == EXPECTED_MESHES,
+        "mesh_count": len(meshes) == expected_meshes,
+        "collision_api_count": len(collisions) == expected_meshes,
         "enabled_collision_count": len(enabled_collisions)
         == EXPECTED_ENABLED_COLLISIONS,
         "disabled_visual_collision_count": len(disabled_collisions)
-        == EXPECTED_DISABLED_COLLISIONS,
+        == expected_meshes - EXPECTED_ENABLED_COLLISIONS,
         "self_collision_only_not_ground_collision": not any(
             "/power_support_1/" in path for path in enabled_collisions
         ),
@@ -132,6 +140,16 @@ def inspect_stage(path: Path) -> dict[str, Any]:
             not host_specific_layer_documentation
         ),
     }
+    if production:
+        jaw = next((j for j in joints if j["name"] == "mouth"), None)
+        checks["mouth_range"] = bool(jaw and math.isclose(jaw["lower_limit_deg"], -5, abs_tol=1e-4)
+                                      and math.isclose(jaw["upper_limit_deg"], 30, abs_tol=1e-4))
+        checks["joint_dynamics"] = all(
+            math.isclose(j["armature"] or 0.0, 0.0018, abs_tol=1e-8)
+            and math.isclose(j["joint_friction"] or 0.0, 0.0048, abs_tol=1e-8)
+            for j in joints
+        )
+        checks["jaw_collision"] = any("/jaw/" in path for path in enabled_collisions)
     return {
         "usd": str(path.resolve().relative_to(PROJECT_ROOT)),
         "default_prim": str(default_prim.GetPath()) if default_prim else None,
@@ -156,7 +174,7 @@ def inspect_stage(path: Path) -> dict[str, Any]:
 def main() -> int:
     """Inspect the stage and write retained evidence."""
     args = parse_args()
-    report = inspect_stage(args.usd)
+    report = inspect_stage(args.usd, args.production)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     print(

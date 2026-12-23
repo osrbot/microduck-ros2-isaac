@@ -7,14 +7,13 @@ See the project [ROS 2 tutorial](https://osrbot.github.io/microduck-ros2-isaac/r
 and [RViz troubleshooting guide](https://osrbot.github.io/microduck-ros2-isaac/ros2/rviz)
 for the complete build, interaction, and missing-part diagnostic flow.
 
-The generated Xacro preserves the 15-physical-link/14-joint kinematic tree, joint axes and
+The generated Xacro preserves the 16-physical-link/15-joint kinematic tree, joint axes and
 ranges, full inertia tensors, visual meshes, dedicated collision meshes, and the
-selected MJCF actuator effort/damping/friction constants. The 14 movable joints
-match the 14-action policy contract; the mouth is not a movable joint in this
-upstream simulation model. A massless ROS `base_link` and one fixed joint sit above
+selected MJCF actuator effort/damping/friction constants. The `mouth` joint moves the `jaw` link from −5° to 30°.
+A massless ROS `base_link` and one fixed joint sit above
 `trunk_base` so KDL can retain the real trunk inertia without a root-link warning.
 The generator also preserves the full rotation matrix at MJCF quaternion
-singularities; `scripts/validate_ros_mjcf_pose_parity.py` checks all 109 generated
+singularities; `scripts/validate_ros_mjcf_pose_parity.py` checks all 108 generated
 poses against the pinned source model.
 
 ## View the official home pose
@@ -41,7 +40,7 @@ ros2 launch microduck_description view_microduck.launch.py use_gui:=true
 ```
 
 Move any slider—or click `Randomize` for a quick smoke test—to publish a new
-14-joint state and update the robot mesh through `robot_state_publisher`.
+15-joint state and update the robot mesh through `robot_state_publisher`.
 After regenerating the Xacro, restart the launch because
 `robot_state_publisher` caches `robot_description` at startup.
 
@@ -59,7 +58,7 @@ ros2 launch microduck_description view_microduck.launch.py rviz_fullscreen:=true
 
 ## Important model boundaries
 
-- Total source-model mass is approximately `0.737243 kg`.
+- Total source-model mass is approximately `0.820658 kg`.
 - Effort (`0.96 N m`), damping (`0.053 N m s/rad`) and friction (`0.0048 N m`)
   come from the MJCF `chosen_actuator` class.
 - Upstream does not provide authoritative per-joint velocity limits. The Xacro's
@@ -72,9 +71,9 @@ ros2 launch microduck_description view_microduck.launch.py rviz_fullscreen:=true
 ## Provenance and licensing
 
 The generator records the exact upstream revision in the Xacro header and the
-project artifact report. The October 2026 update selects `robot_groundcontact.xml`;
+project artifact report. The December 2026 update selects `robot_groundcontact.xml`;
 the new upstream `robot_allcollisions.xml` is a different full-collision model.
-The Xacro, meshes and 109 poses pass local structural checks; the new description
+The Xacro, meshes and 108 poses pass local structural checks; the new description
 has not yet been retested in ROS/RViz. Code and the XML-derived Xacro are
 Apache-2.0. Pollen Robotics' STL meshes are CC-BY-NC-SA-4.0 as explicitly stated
 in the pinned upstream `LICENSE-MODELS.md`. Preserve the package `NOTICE`.

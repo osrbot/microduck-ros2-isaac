@@ -1,6 +1,11 @@
 # Local upstream checkouts and work products
 /reference/
 /work/
+/artifacts/phase2-*/
+/artifacts/phase3-*/
+/artifacts/phase4-*/
+/artifacts/phase5-*/
+/artifacts/phase6-*/
 /backups/
 
 # ROS 2 workspace outputs

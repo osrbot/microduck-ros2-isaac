@@ -2,7 +2,7 @@
 
 This page summarizes tests run from August 31 to September 2, 2026
 (Asia/Shanghai). Full JSON reports are saved under `artifacts/`. Checks for
-the October source update are listed separately under
+the model with the movable beak are listed separately under
 [model and source versions](./upstream-alignment).
 
 ## Inputs and structure

@@ -99,8 +99,7 @@ ros2 launch microduck_control_bridge isaac_playground.launch.py
 ```
 
 The launch starts `robot_state_publisher`, `microduck_control_bridge`, and
-`rviz2`. RViz follows the 14 live joint positions and the
-`world → base_link` pose coming from Isaac.
+`rviz2`. RViz follows the pose from Isaac. The bridge publishes 15 positions on `/joint_states`. The bundled USD sends 14, so the bridge adds the closed angle for `mouth`.
 
 <div class="md-result-label">REAL RUN · TERMINAL B BRIDGE CONNECTED</div>
 
@@ -245,7 +244,7 @@ Read one joint message:
 ros2 topic echo --once /joint_states
 ```
 
-The `name` array contains 14 entries from `left_hip_yaw` to `right_ankle`.
+The `name` array contains 15 entries from `left_hip_yaw` to `right_ankle`.
 Watch policy switches with:
 
 ```bash
@@ -268,26 +267,27 @@ condition, distinguish intentional low postures from an actual fall.
 
 ## 8. Check communication without windows
 
-First close the manually started programs using the next section. Then run
-the automatic check from the repository root:
+Follow step 9 to close the programs you started manually. From the repository root, run this command for the bundled model.
 
 ```bash
 ./scripts/validate_ros_isaac_e2e.sh
 ```
 
-The script starts and stops its own headless simulation. Wait for it to finish,
-then check the terminal result and the generated JSON reports.
+If you have [generated the model with the movable beak](../isaac/training#production), use this command instead. It saves the reports separately under `work/production/bridge/`.
 
-The script starts the headless playground, publishes `kick_left` from ROS,
-and waits for JointState, policy, upright, and TF messages to return. A passing
-run has all 14 joints, `world → base_link`, a real `kick_left` policy switch,
-and JSON reports below `artifacts/isaac/`.
+```bash
+MICRODUCK_E2E_USD="$PWD/work/production/microduck.usdc" \
+MICRODUCK_E2E_ARTIFACT_DIR="$PWD/work/production/bridge" \
+  ./scripts/validate_ros_isaac_e2e.sh
+```
 
-::: details Numbers from the recorded run
-The retained run received 317 JointState messages and 316 policy messages and
-recorded `standing → kick_left → walking`. Message counts vary with host speed
-and run length; they are reference values, not a target.
-:::
+The script starts Isaac, sends a left kick command and shuts down. Open `ros_isaac_e2e.json` (under `artifacts/isaac/` for the bundled model) and check three things.
+
+- `joint_count` is `15` and `joint_messages` is greater than zero.
+- Both `world_to_base_tf` and `upright_last` are `true`.
+- `isaac_policy_switches` shows `standing → kick_left → walking` in that order.
+
+This checks that ROS can switch actions. To measure how far the ball travels, see the [kicking exercise](../guide/production).
 
 ## 9. Shut everything down cleanly
 
@@ -303,5 +303,5 @@ use, first check whether an earlier process is still running.
 
 <div class="md-page-complete">
   <strong>ROS 2 and Isaac are talking both ways!</strong>
-  <p>Commands reached Isaac, and all 14 joints came back to RViz. The next page starts a short Isaac Lab training run.</p>
+  <p>Commands reached Isaac, and all 15 joints came back to RViz. The next page starts a short Isaac Lab training run.</p>
 </div>

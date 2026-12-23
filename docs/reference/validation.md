@@ -18,23 +18,22 @@ ROS-to-Isaac communication. It starts a short training run and requires a
 Linux host with a working GPU and ROS installation.
 
 Conversion writes to a separate directory. If that directory already exists,
-archive the old result before rerunning. Training and ROS communication checks
-use the USD included in the repository.
+archive the old result before rerunning. Training checks cover both models. The ROS bridge check uses the bundled USD.
 
 ## Numerical settings and interfaces
 
 - Physics timestep: 0.005 s; policy decimation: 4; control rate: 50 Hz.
-- Policy input: `obs[1,61]`; output: `actions[1,14]`.
+- Walking policy input: `obs[1,61]`; output: `actions[1,14]`.
 - Walking scale: 0.9; standing scale: 1.0.
-- Source-to-ROS pose comparison: 109 transforms with `1e-9` rotation tolerance.
-- The selected MJCF and ONNX models do not include the mouth actuator.
+- Source-to-ROS pose comparison: 108 transforms with `1e-9` rotation tolerance.
+- The pickup policy reads 65 observations and produces 15 actions. The tenth moves the beak.
 
 See [recorded results](./results) for actual values and retained artifact names.
 
 ## Recorded check results
 
 These results are from tests run in August and September 2026. Local checks
-for the October update are listed under [model and source versions](./upstream-alignment);
+for the beak model are listed under [model and source versions](./upstream-alignment);
 Isaac and ROS tests have not been rerun for that update.
 
 | Check | What is checked |

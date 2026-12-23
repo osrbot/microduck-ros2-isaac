@@ -3,9 +3,7 @@
 The setup below was tested on 2026-08-31 (Asia/Shanghai). With other software
 or driver versions, start with the short test in the relevant chapter.
 
-The source updated in October passed local checks with Python 3.12.14,
-MuJoCo 3.10.0, and ONNX Runtime 1.24.4. Isaac and ROS tests on Linux have not
-been rerun for that update. See [model and source versions](./upstream-alignment) for details.
+The beak model was checked with Python 3.12.16, MuJoCo 3.10.0, ONNX Runtime 1.24.4 and OpenUSD 25.05. See [model and source versions](./upstream-alignment) for the steps.
 
 ## Host
 

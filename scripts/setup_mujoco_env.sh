@@ -21,7 +21,10 @@ fi
 "${installer[@]}" \
     'mujoco==3.10.0' \
     'onnxruntime==1.24.4' \
-    'numpy==2.4.1'
+    'numpy==2.4.1' \
+    'colorama==0.4.6' \
+    'usd-core==25.5.1' \
+    'xacro==2.1.1'
 
 "$python_exe" -c \
     "import mujoco, onnxruntime, numpy; print('mujoco', mujoco.__version__); print('onnxruntime', onnxruntime.__version__); print('numpy', numpy.__version__)"

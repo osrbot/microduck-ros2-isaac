@@ -4,7 +4,7 @@ Quick answers for the questions that usually come up on a first run.
 
 ## What can I do with this project today?
 
-- Open the complete MicroDuck model in RViz and move all 14 joints.
+- Open the complete MicroDuck model in RViz and move all 15 joints.
 - Run ready-made ROS 2 motion examples.
 - Open the included USD in Isaac Sim.
 - Play released walking and skill policies.
@@ -19,8 +19,6 @@ Quick answers for the questions that usually come up on a first run.
 - Deploying an Isaac checkpoint to a physical robot requires actuator modeling, a deployment program, and hardware testing.
 - Isaac and MuJoCo do not produce the same path. Their contacts and actuator
   models are different.
-- The physical mouth actuator is not part of the released simulation model or
-  policies.
 
 ## Do I need ROS 2 and Isaac Sim together?
 
@@ -41,11 +39,9 @@ Yes. Open the included top-level USD to inspect the model, then follow
 [keyboard playground](/isaac/playground) to switch motions. To train your own
 motion, continue to [training basics](/isaac/training).
 
-## Why are there 14 joints instead of 15 actuators?
+## Why does walking use 14 actions for 15 joints?
 
-The released MJCF and policies contain 14 movable joints. The physical runtime
-mentions a mouth actuator, but the public simulation model does not define its
-geometry, limits, or policy behavior.
+The walking policy moves the legs, neck and head. The runner controls `mouth` separately. The [pickup exercise](./guide/production) uses a policy that also controls the beak, for 15 actions in total. The runner matches actions to joints by name.
 
 ## Where do the mass and inertia values come from?
 

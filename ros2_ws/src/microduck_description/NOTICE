@@ -8,11 +8,11 @@ derived from:
   https://github.com/pollen-robotics/microduck_rl
 
 The exact source revision is recorded in the generated Xacro header and project
-artifact inventory. At the pinned October 2026 revision, LICENSE-MODELS.md
+artifact inventory. At the pinned December 2026 revision, LICENSE-MODELS.md
 explicitly licenses STL meshes under CC BY-NC-SA 4.0 and MJCF XML, export
 configuration and .part metadata under Apache-2.0:
 
-  https://github.com/pollen-robotics/microduck_rl/blob/ceca01706143d729305baa94cbd8ab990979e325/LICENSE-MODELS.md
+  https://github.com/pollen-robotics/microduck_rl/blob/5cb94acc14fdaeca0e0e2b20e076b18761db0aaf/LICENSE-MODELS.md
   https://creativecommons.org/licenses/by-nc-sa/4.0/
 
 The STL files here are copied without geometry changes. SHA256SUMS records their

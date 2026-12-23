@@ -15,6 +15,8 @@ import mujoco
 import numpy as np
 import onnxruntime as ort
 
+from policy_layout import PolicyLayout
+
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 REFERENCE_ROOT = PROJECT_ROOT / "reference"
@@ -22,8 +24,8 @@ DEFAULT_MODEL = (
     REFERENCE_ROOT
     / "microduck_rl/src/mjlab_microduck/robot/microduck/robot_groundcontact.xml"
 )
-DEFAULT_POLICY_DIR = REFERENCE_ROOT / "policies/v7"
-DEFAULT_OUTPUT = PROJECT_ROOT / "artifacts/baseline/upstream_inventory.json"
+DEFAULT_POLICY_DIR = REFERENCE_ROOT / "policies/walking"
+DEFAULT_OUTPUT = PROJECT_ROOT / "work/production/upstream_inventory.json"
 
 
 def sha256(path: Path) -> str:
@@ -153,16 +155,15 @@ def policy_inventory(path: Path) -> dict[str, Any]:
         {"name": item.name, "shape": item.shape, "type": item.type}
         for item in session.get_outputs()
     ]
+    layout = PolicyLayout.from_session(session)
     return {
         "path": str(path.relative_to(PROJECT_ROOT)),
         "bytes": path.stat().st_size,
         "sha256": sha256(path),
         "inputs": inputs,
         "outputs": outputs,
-        "contract_ok": len(inputs) == 1
-        and len(outputs) == 1
-        and inputs[0]["shape"][-1] == 61
-        and outputs[0]["shape"][-1] == 14,
+        "contract_ok": bool(layout.names),
+        "mouth_owner": layout.owner,
     }
 
 
@@ -186,6 +187,7 @@ def main() -> int:
         "upstream": {
             "microduck_rl": git_head(REFERENCE_ROOT / "microduck_rl"),
             "microduck_runtime": git_head(REFERENCE_ROOT / "microduck_runtime"),
+            "bam": git_head(REFERENCE_ROOT / "bam"),
         },
         "model": model_inventory(args.model.resolve()),
         "policies": [policy_inventory(path.resolve()) for path in policy_paths],
@@ -199,10 +201,12 @@ def main() -> int:
         lock = tomllib.load(stream)
     report["source_pins_match"] = all(
         report["upstream"][key] == lock[key]["commit"]
-        for key in ("microduck_rl", "microduck_runtime")
+        for key in ("microduck_rl", "microduck_runtime", "bam")
     )
-    if args.policy_dir.resolve() == DEFAULT_POLICY_DIR.resolve():
-        config = lock["policies"]
+    for section in ("mujoco_policies", "grasp", "policies"):
+        config = lock[section]
+        if args.policy_dir.resolve() != (REFERENCE_ROOT / "policies" / config["version"]).resolve():
+            continue
         report["policy_set"] = {
             "repo": config["repo"], "revision": config["revision"],
             "version": config["version"],
@@ -211,6 +215,7 @@ def main() -> int:
                 for name, expected in config["files"].items()
             ),
         }
+        break
     report["all_policy_contracts_ok"] = all(
         policy["contract_ok"] for policy in report["policies"]
     )
@@ -227,7 +232,7 @@ def main() -> int:
     )
     print(
         f"Policies: {len(report['policies'])}; "
-        f"61 -> 14 contracts: {report['all_policy_contracts_ok']}"
+        f"supported policy layouts: {report['all_policy_contracts_ok']}"
     )
     return 0 if (
         report["all_policy_contracts_ok"] and report["source_pins_match"]

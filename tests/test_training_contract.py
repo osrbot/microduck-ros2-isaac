@@ -91,9 +91,10 @@ class TrainingContractTests(unittest.TestCase):
 
     def test_usd_postprocess_enables_nested_foot_contacts(self) -> None:
         source = USD_POSTPROCESS_PATH.read_text(encoding="utf-8")
-        self.assertIn("NESTED_FOOT_CONTACT_PRIMS", source)
+        self.assertIn("stage.TraverseAll()", source)
         self.assertIn('"ankle_left"', source)
-        self.assertIn('"upper_leg_right/leg_2/ankle_right"', source)
+        self.assertIn('"ankle_right"', source)
+        self.assertIn("len(paths) != 1", source)
         self.assertIn('prim.AddAppliedSchema("PhysxContactReportAPI")', source)
         self.assertIn('"all_nested_foot_contacts_enabled"', source)
 

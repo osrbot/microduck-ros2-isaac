@@ -18,7 +18,7 @@ DEFAULT_MODEL_DIR = (
     PROJECT_ROOT / "reference/microduck_rl/src/mjlab_microduck/robot/microduck"
 )
 DEFAULT_PACKAGE_DIR = PROJECT_ROOT / "ros2_ws/src/microduck_description"
-DEFAULT_REPORT = PROJECT_ROOT / "artifacts/ros/generated_description.json"
+DEFAULT_REPORT = PROJECT_ROOT / "work/production/generated_description.json"
 
 
 def relative_path(path: Path) -> str:
@@ -273,7 +273,7 @@ def generate(args: argparse.Namespace) -> dict[str, object]:
             {"rgba": format_numbers(materials.get(name, (0.7, 0.7, 0.7, 1.0)))},
         )
 
-    # KDL cannot represent inertia on the root link. Keep the 15 physical MJCF
+    # KDL cannot represent inertia on the root link. Keep the 16 physical MJCF
     # bodies unchanged and add one massless ROS frame above trunk_base.
     ET.SubElement(robot, "link", {"name": "base_link"})
 
@@ -352,7 +352,18 @@ def generate(args: argparse.Namespace) -> dict[str, object]:
             visual_if = ET.SubElement(
                 link, "xacro:if", {"value": "$(arg with_visual_meshes)"}
             )
-            for index, geom in enumerate(visual_geometries):
+            # RViz can reuse the first visual's material for a whole link.
+            # Put the outer shells first so both legs and feet share their CAD
+            # colors. Keep the MJCF indices for independent pose checks.
+            outer = {
+                "trunk_base": "right_shell", "bottom_head_shell": "top_head_shell",
+                "yaw2roll_2": "yaw2roll", "cable_guide": "neck",
+                "ankle_left": "sole_left__insert_molding",
+                "ankle_right": "sole_right__insert_molding",
+            }.get(name, name)
+            ordered = sorted(enumerate(visual_geometries),
+                             key=lambda item: item[1].get("mesh") != outer)
+            for index, geom in ordered:
                 add_geometry(visual_if, name, geom, "visual", index)
                 counts["visuals"] += 1
 
@@ -471,7 +482,7 @@ def generate(args: argparse.Namespace) -> dict[str, object]:
 
 def main() -> int:
     report = generate(parse_args())
-    return 0 if report["links"] == 15 and report["revolute_joints"] == 14 else 1
+    return 0 if report["links"] == 16 and report["revolute_joints"] == 15 else 1
 
 
 if __name__ == "__main__":

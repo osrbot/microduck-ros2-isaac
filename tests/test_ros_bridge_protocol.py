@@ -69,7 +69,17 @@ class RosBridgeProtocolTests(unittest.TestCase):
             "upright": True,
             "tilt_rad": 0.0,
         }
-        self.assertTrue(protocol.validate_telemetry(payload)["upright"])
+        payload["joint_positions"] = [i / 100 for i in range(14)]
+        state = protocol.validate_telemetry(payload)
+        self.assertTrue(state["upright"])
+        self.assertEqual(len(state["joint_positions"]), 15)
+        self.assertAlmostEqual(state["joint_positions"][9], -0.0872664626)
+        self.assertEqual(state["joint_positions"][10:], payload["joint_positions"][9:])
+        payload["joint_names"] = list(protocol.ROS_JOINTS)
+        with self.assertRaises(ValueError):
+            protocol.validate_telemetry(payload)
+        payload["joint_positions"].insert(9, 0.4)
+        self.assertEqual(protocol.validate_telemetry(payload)["joint_positions"], payload["joint_positions"])
         payload["joint_names"][0], payload["joint_names"][1] = (
             payload["joint_names"][1],
             payload["joint_names"][0],

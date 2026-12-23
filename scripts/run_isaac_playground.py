@@ -14,6 +14,7 @@ from typing import NamedTuple
 
 from isaaclab.app import AppLauncher
 
+from policy_layout import CLOSED, LEGACY, PRODUCTION, PolicyLayout
 from microduck_playground_core import (
     ACTION_SIZE,
     HOME_POSE,
@@ -261,6 +262,7 @@ def build_ball_cfg() -> RigidObjectCfg:
 
 def open_policy(path: Path) -> PolicySession:
     session = ort.InferenceSession(str(path.resolve()), providers=["CPUExecutionProvider"])
+    PolicyLayout.from_session(session)
     inputs = session.get_inputs()
     outputs = session.get_outputs()
     if len(inputs) != 1 or inputs[0].shape[-1] != OBSERVATION_SIZE:
@@ -301,7 +303,7 @@ def initialize_robot(
     robot: Articulation, sim: SimulationContext
 ) -> tuple[torch.Tensor, torch.Tensor]:
     joint_names = tuple(robot.joint_names)
-    if set(joint_names) != set(POLICY_JOINTS):
+    if len(set(joint_names)) != len(joint_names) or set(joint_names) not in (set(LEGACY), set(PRODUCTION)):
         raise ValueError(f"Isaac joint names differ from policy contract: {joint_names}")
     policy_to_isaac = torch.tensor(
         [joint_names.index(name) for name in POLICY_JOINTS],
@@ -311,7 +313,7 @@ def initialize_robot(
     home_policy = torch.tensor(
         [HOME_POSE], dtype=robot.data.joint_pos.torch.dtype, device=sim.device
     )
-    home_isaac = torch.empty_like(home_policy)
+    home_isaac = torch.full_like(robot.data.joint_pos.torch, CLOSED)
     home_isaac[:, policy_to_isaac] = home_policy
     root_pose = robot.data.default_root_pose.torch.clone()
     root_pose[:, :3] = torch.tensor([0.0, 0.0, 0.125], dtype=root_pose.dtype, device=sim.device)
@@ -416,7 +418,9 @@ def make_telemetry(
 ) -> dict[str, object]:
     root_pos = robot.data.root_pos_w.torch[0]
     root_quat = robot.data.root_quat_w.torch[0]
-    joint_pos = robot.data.joint_pos.torch[0, policy_to_isaac]
+    names = tuple(robot.joint_names)
+    order = PRODUCTION if "mouth" in names else LEGACY
+    joint_pos = robot.data.joint_pos.torch[0, [names.index(name) for name in order]]
     projected_gravity = robot.data.projected_gravity_b.torch[0]
     tilt = math.acos(max(-1.0, min(1.0, float(-projected_gravity[2].item()))))
     return {
@@ -424,7 +428,7 @@ def make_telemetry(
         "policy": controller.current_policy,
         "action_scale": action_scale,
         "command": list(controller.command()),
-        "joint_names": list(POLICY_JOINTS),
+        "joint_names": list(order),
         "joint_positions": joint_pos.cpu().tolist(),
         "root_position": root_pos.cpu().tolist(),
         "root_quaternion_xyzw": root_quat.cpu().tolist(),
@@ -584,7 +588,7 @@ def main() -> int:
                 args_cli.legs_lowpass * raw_target_policy[:, 9:]
                 + (1.0 - args_cli.legs_lowpass) * previous_target_policy[:, 9:]
             )
-            target_isaac = torch.empty_like(target_policy)
+            target_isaac = torch.full_like(robot.data.joint_pos.torch, CLOSED)
             target_isaac[:, policy_to_isaac] = target_policy
             last_action = action
             previous_target_policy = target_policy

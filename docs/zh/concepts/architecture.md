@@ -4,32 +4,23 @@
 并提供策略回放、训练和 ROS 通信工具。各部分的关系如下：
 
 ```text
-固定版本 microduck_rl MJCF
-        |-- MuJoCo 模型检查与策略回放
-        |-- Xacro + 网格 --> ROS 2 / TF / RViz
-        `-- Isaac MJCF 导入 --> 碰撞修正 --> 已验证 USD
+带鸭嘴的 MJCF
+  ├── MuJoCo → 行走、踢球、轮滑、抓取
+  ├── Xacro 和网格 → ROS 2 → RViz
+  └── OpenUSD → 15 关节训练
 
-固定版本 Hugging Face microduck-policies 策略
-        |-- MuJoCo 61 -> 14 回放
-        `-- Isaac 多策略游乐场 <--> 本机 UDP <--> ROS 2 / RViz
-
-已验证 MicroDuck USD
-        `-- 原生 Isaac Lab 环境 --> RSL-RL PPO --> 保存训练模型
+仓库自带的 14 关节 USD
+  ├── Isaac 游乐场 ↔ ROS 2
+  └── Isaac Lab → 平地行走、连续翻滚
 ```
 
-## 模型和策略从哪里来
+## 文件从哪里来
 
-`upstream.lock` 记录模型、源码和策略的版本。运行 `scripts/fetch_upstream.sh` 后，
-文件会下载到项目的 `reference/` 目录：运行源码在 `microduck_runtime/`，默认策略在 `policies/v7/`。
-脚本会校验策略文件的 SHA-256，确认下载完整。
-
-第一次使用直接打开仓库自带的 ROS 模型和 USD 即可。需要重新转换时，脚本使用
-`robot_groundcontact.xml`，生成的新模型要先完成检查再替换现有模型。
-各文件的来源见[模型与源码版本](../reference/upstream-alignment)。
+`scripts/fetch_upstream.sh` 按 `upstream.lock` 下载模型、舵机代码和策略，保存在 `reference/`。文件位置见[模型与源码版本](../reference/upstream-alignment)。
 
 ## ROS 2：显示模型和关节
 
-ROS 模型保留了 MJCF 中的 15 个物理刚体、14 个可动关节、网格和惯性参数。
+ROS 模型保留了 MJCF 中的 16 个物理刚体、15 个可动关节、网格和惯性参数。
 `robot_state_publisher` 根据关节角度更新 TF，RViz 据此显示鸭子的姿态。
 
 <details>
@@ -40,18 +31,15 @@ ROS 模型保留了 MJCF 中的 15 个物理刚体、14 个可动关节、网格
 
 </details>
 
-## Isaac：运行物理仿真
+## 策略如何找到关节
 
-Isaac Lab 的 MJCF 导入器生成 USD。转换脚本修正一处导入后多出的传感器网格碰撞，
-再检查单位、关节、质量和碰撞设置。
+行走策略读取 61 个数，输出 14 个动作。新模型把 `mouth` 放在头和右腿之间。脚本按名称读取关节，跳过鸭嘴，再把右腿的 5 个动作发到对应关节。
 
-## 策略回放：把观测送进模型
-
-两套运行器使用相同的 61 维观测顺序、14 维动作顺序、初始关节姿态、速度命令格式、200 Hz 物理频率和 50 Hz 策略频率；接触和执行器物理仍由各引擎决定。
+抓取策略读取 65 个数，输出 15 个动作。它还需要鸭嘴的位置、速度、上一次动作和目标角度。目标角度排在观测的最后一位。
 
 ## 训练和 ROS 通信
 
-Isaac Lab 训练使用同一份 USD，以及 61 维输入、14 维输出的策略接口。
+Isaac Lab 根据训练任务选择 USD 和策略，带鸭嘴的训练使用独立的模型目录。
 多个环境并行运行，PPO 根据奖励更新策略；任务代码负责重置、加入随机扰动，并逐步增加训练难度。
 
 ROS 2 和 Isaac 各用自己的 Python 环境，通过本机 UDP 交换命令和状态。

@@ -4,6 +4,8 @@
 发现一个动作问题，只改一个参数，训练一小段，再看改动有没有用。
 还没跑过训练的读者，先完成[第 16 章](./velstand-v8)。
 
+这两章共用 `reference/microduck_rl-training/` 和原来的 14 关节训练模型。要练带鸭嘴的动作，直接看[用鸭嘴叼起方块](./production)。
+
 <div class="md-tutorial-meta" role="list" aria-label="本页概览">
   <div role="listitem"><span>接着使用</span><strong>上一章的训练环境</strong></div>
   <div role="listitem"><span>本次练习</span><strong>调整转向奖励</strong></div>

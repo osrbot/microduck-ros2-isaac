@@ -11,7 +11,7 @@ original contributions.
 
 ## Upstream-derived robot assets
 
-The October 2026 pinned upstream [LICENSE-MODELS.md](https://github.com/pollen-robotics/microduck_rl/blob/ceca01706143d729305baa94cbd8ab990979e325/LICENSE-MODELS.md)
+The December 2026 pinned upstream [LICENSE-MODELS.md](https://github.com/pollen-robotics/microduck_rl/blob/5cb94acc14fdaeca0e0e2b20e076b18761db0aaf/LICENSE-MODELS.md)
 explicitly separates STL meshes (**CC BY-NC-SA 4.0**) from MJCF XML, export
 configuration and `.part` metadata (**Apache-2.0**).
 
@@ -29,9 +29,11 @@ For publication:
 - request written clarification before commercial, sponsored, or monetized use
   where the non-commercial restriction may matter.
 
-Released ONNX policies are fetched to ignored `reference/policies/v7/` and are
-not bundled. The model card at the locked Hub revision declares Apache-2.0;
-the downloader retains that card and checks its SHA-256 along with the weights.
+Released ONNX policies are fetched to ignored `reference/policies/` and are
+not bundled. The walking and playground model cards specify Apache-2.0.
+The [grasp model card](https://huggingface.co/pollen-robotics/microduck-object-grasp-v2/blob/2e8fe185656ea5f8a30472f8f9ccceaa47952194/README.md)
+does not list a license. The downloader checks the SHA-256 of each card and its weights.
+
 The separately retained historical sit/stand weight comes from the Apache-2.0
 [runtime revision](https://github.com/pollen-robotics/microduck/blob/590b986bd8c0d50ae02cb3ea2f59c463b6828168/LICENSE)
 recorded in `upstream.lock`; it is also downloaded to ignored `reference/`, not bundled.

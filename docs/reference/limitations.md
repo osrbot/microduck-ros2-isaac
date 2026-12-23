@@ -28,11 +28,9 @@ a localhost ROS-to-Isaac command/telemetry bridge. They do not provide
 The default Xacro velocity limit of 6.0 rad/s is an explicit simulation/planning
 fallback. It is not an authoritative hardware safety limit.
 
-## The physical mouth actuator is outside the model
+## Beak control and pickup
 
-The selected MJCF and policies expose 14 movable joints. Upstream physical
-runtime documentation also mentions a mouth actuator, but the simulation model
-does not define its geometry, inertia, limits, or policy behavior.
+Move `mouth` in RViz to inspect its range. For a pickup, run the [grasp scene](../guide/production). Two contact surfaces model the soft pads and the script supplies the block coordinates. Camera localization and physical servos remain untested.
 
 ## Collision filtering is simplified
 
@@ -43,8 +41,7 @@ PhysX collision groups.
 ## GPU and desktop compatibility
 
 Launch Isaac through the project scripts: they select one NVIDIA ICD so the
-same GPU is not detected twice. The ROS visual model has about 797,000
-triangles; encoding speed and network bandwidth can also affect frame rates
+same GPU is not detected twice. Video encoding speed and network bandwidth can also affect frame rates
 on a 4K remote desktop.
 
 ## Model redistribution has separate terms

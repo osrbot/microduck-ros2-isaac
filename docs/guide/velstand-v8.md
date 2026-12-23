@@ -6,6 +6,8 @@ turning, and recovery after a fall. Get the complete process working first; the 
 If you are continuing the earlier Isaac Lab exercise, follow [chapter 10](../isaac/training).
 This chapter uses a separate MuJoCo training environment.
 
+Chapters 16 and 17 share the original 14-joint training model in `reference/microduck_rl-training/`. For beak control, see [Pick up a block with the beak](./production).
+
 <div class="md-tutorial-meta" role="list" aria-label="Page overview">
   <div role="listitem"><span>Simulator</span><strong>MuJoCo</strong></div>
   <div role="listitem"><span>Platform</span><strong>Linux + CUDA</strong></div>

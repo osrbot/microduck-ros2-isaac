@@ -78,7 +78,7 @@ class VelStandV8DocsTests(unittest.TestCase):
         )
         self.assertEqual(
             lock["microduck_rl"]["commit"],
-            "ceca01706143d729305baa94cbd8ab990979e325",
+            "5cb94acc14fdaeca0e0e2b20e076b18761db0aaf",
         )
         self.assertEqual(
             lock["policies"]["files"]["velstand.onnx"],

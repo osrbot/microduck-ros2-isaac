@@ -26,6 +26,7 @@ POLICY_JOINTS = (
     "head_pitch",
     "head_yaw",
     "head_roll",
+    "mouth",
     "right_hip_yaw",
     "right_hip_roll",
     "right_hip_pitch",
@@ -132,7 +133,7 @@ def main() -> int:
             if matched_command is not None and not sent_telemetry:
                 telemetry = {
                     "policy": "kick_left",
-                    "joint_names": list(POLICY_JOINTS),
+                    "joint_names": [name for name in POLICY_JOINTS if name != "mouth"],
                     "joint_positions": [index / 100.0 for index in range(14)],
                     "root_position": [0.1, -0.2, 0.125],
                     "root_quaternion_xyzw": [0.0, 0.0, 0.0, 1.0],
@@ -168,7 +169,7 @@ def main() -> int:
         if received_command.get("body") != expected_body:
             raise RuntimeError(f"Unexpected clipped body command: {received_command}")
         if probe.joint_state is None or tuple(probe.joint_state.name) != POLICY_JOINTS:
-            raise RuntimeError("Bridge did not publish the 14-joint telemetry contract")
+            raise RuntimeError("Bridge did not publish the 15-joint telemetry contract")
         if probe.policy_state is None:
             raise RuntimeError("Bridge did not publish microduck/policy_state")
         state = json.loads(probe.policy_state.data)

@@ -19,8 +19,11 @@ from microduck_examples.motion_library import (
 class ExampleContractTests(unittest.TestCase):
     """Keep published example motions finite, bounded, and repeatable."""
 
-    def test_rviz_poses_follow_the_14_joint_contract(self) -> None:
-        self.assertEqual(len(JOINT_NAMES), 14)
+    def test_rviz_poses_follow_the_15_joint_contract(self) -> None:
+        self.assertEqual(len(JOINT_NAMES), 15)
+        self.assertEqual(JOINT_NAMES[9:11], ("mouth", "right_hip_yaw"))
+        self.assertEqual(HOME_POSE[9], JOINT_LIMITS[9][0])
+        self.assertGreater(POSES["nod_up"][9], HOME_POSE[9])
         for pose in POSES.values():
             self.assertEqual(len(pose), len(JOINT_NAMES))
             for value, limits in zip(pose, JOINT_LIMITS, strict=True):

@@ -24,22 +24,6 @@ SELF_COLLISION_ONLY_PRIMS = (
     "/Instances/power_support_1/power_support",
 )
 
-# The converter authors the robot as a nested rigid-body tree. Isaac Lab's
-# generic contact activation stops descending as soon as it sees the root
-# rigid body, so the two ankle bodies need PhysX contact reports in the asset
-# layer itself. Keeping this in the PhysX payload avoids changing the MuJoCo,
-# Newton, and backend-neutral variants.
-NESTED_FOOT_CONTACT_PRIMS = (
-    (
-        "/microduck/Geometry/trunk_base/yaw2roll/hip_l/upper_leg_left/leg/"
-        "ankle_left"
-    ),
-    (
-        "/microduck/Geometry/trunk_base/bearing_roll/hip_l_2/"
-        "upper_leg_right/leg_2/ankle_right"
-    ),
-)
-
 STABLE_LAYER_DOCUMENTATION = (
     "Generated from the pinned Pollen Robotics MicroDuck MJCF with Isaac Sim "
     "6.0.1; validated and post-processed by microduck_ros_isaac."
@@ -63,6 +47,11 @@ def normalize_layer_documentation(asset_root: Path) -> list[str]:
     return changed
 
 
+# The converter authors the robot as a nested rigid-body tree. Isaac Lab's
+# generic contact activation stops descending as soon as it sees the root
+# rigid body, so the two ankle bodies need PhysX contact reports in the asset
+# layer itself. Keeping this in the PhysX payload avoids changing the MuJoCo,
+# Newton, and backend-neutral variants.
 def enable_nested_foot_contact_reports(asset_root: Path) -> list[dict[str, object]]:
     """Author PhysX contact reporting on both nested ankle rigid bodies."""
 
@@ -81,7 +70,11 @@ def enable_nested_foot_contact_reports(asset_root: Path) -> list[dict[str, objec
         raise RuntimeError(f"Unable to open PhysX payload: {physx_path}")
 
     changes = []
-    for path in NESTED_FOOT_CONTACT_PRIMS:
+    for name in ("ankle_left", "ankle_right"):
+        paths = [p.GetPath() for p in stage.TraverseAll() if p.GetName() == name and p.HasAPI(UsdPhysics.RigidBodyAPI)]
+        if len(paths) != 1:
+            raise ValueError(f"Expected one rigid body for {name}, found {paths}")
+        path = str(paths[0])
         prim = stage.GetPrimAtPath(path)
         if not prim or not prim.IsValid() or not prim.HasAPI(UsdPhysics.RigidBodyAPI):
             raise ValueError(f"Expected nested foot rigid body is missing: {path}")

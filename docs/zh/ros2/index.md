@@ -1,13 +1,13 @@
 # 在 RViz 中显示 MicroDuck
 
-这是仓库里最短的一条完整路线：构建 description 包、打开 RViz、确认模型没有缺件，再用滑块活动 14 个
+这是仓库里最短的一条完整路线：构建 description 包、打开 RViz、确认模型没有缺件，再用滑块活动 15 个
 关节。全程只用 ROS 2，不需要 Isaac Sim，也不需要真机。
 
 <div class="md-tutorial-meta" role="list" aria-label="本页概览">
   <div role="listitem"><span>预计时间</span><strong>10–15 分钟</strong></div>
   <div role="listitem"><span>需要环境</span><strong>Ubuntu 24.04 + Jazzy</strong></div>
   <div role="listitem"><span>窗口数量</span><strong>1 个终端 + 2 个 GUI</strong></div>
-  <div role="listitem"><span>完成结果</span><strong>完整模型与 14 关节可动</strong></div>
+  <div role="listitem"><span>完成结果</span><strong>用滑块控制 15 个关节</strong></div>
 </div>
 
 <div class="md-tutorial-goals">
@@ -70,19 +70,13 @@ ros2 pkg prefix microduck_description
 ros2 launch microduck_description view_microduck.launch.py
 ```
 
-这是一条持续运行的命令：提示符不会马上回来，终端里继续出现日志是正常的。**终端 A 保持运行，
-不要关。**稍等几秒，RViz 会打开，MicroDuck 应站在网格中央。先别急着拖视角，按下面顺序检查：
+保持终端 A 运行。等 RViz 打开，先看左侧的 `Global Status` 是否为 `Ok`。展开 `Global Options`，确认 `Fixed Frame` 为 `world`。如果看不到鸭子，先检查 `MicroDuck` 前面的复选框。
 
-1. 左侧 `RobotModel` 没有红色错误；
-2. 头部和身体连在一起；
-3. 左右两条腿、两只脚都能看到；
-4. `Fixed Frame` 使用 `base_link`，网格稳定不乱跳。
-
-<div class="md-result-label">真实运行截图 · RViz 打开后</div>
+<div class="md-result-label">RViz · 默认站姿</div>
 
 <figure class="md-doc-figure">
-  <div class="md-doc-image-stage"><img src="/images/ros2-rviz-motion-demo.webp" alt="ROS 2 自动关节例程在 RViz 中完整显示 MicroDuck" width="1400" height="900" loading="lazy"></div>
-  <figcaption><strong>检查头、身体、双腿和双脚是否齐全。</strong>图中运行了抬腿例程；本步骤启动后显示默认站姿。</figcaption>
+  <div class="md-doc-image-stage"><img src="/media/production/rviz-home.webp" alt="RViz 中闭嘴站立的 MicroDuck" width="1400" height="900" loading="lazy"></div>
+  <figcaption>默认站姿下，鸭嘴合拢，双脚落在网格上。</figcaption>
 </figure>
 
 <div class="md-checkpoint">
@@ -100,20 +94,17 @@ ros2 launch microduck_description view_microduck.launch.py
 ros2 launch microduck_description view_microduck.launch.py use_gui:=true
 ```
 
-这次会出现两个窗口：RViz 和 **Joint State Publisher**。在滑块窗口中做一个最小测试：
+把 **Joint State Publisher** 放在 RViz 旁边，边拖滑块边看鸭子的动作。
 
-1. 先轻轻拖动 `head_yaw`，确认头部左右转动；
-2. 把它拖回接近 `0`；
-3. 再轻轻拖动一个膝关节，确认对应腿部弯曲；
-4. 点击 **Center** 或把滑块归零，让鸭子回到容易辨认的姿态。
+1. 找到 `head_roll` 下方的 `mouth`，向右拖到约 `0.40`。下嘴会张开约 23°。
+2. 保持鸭嘴张开，左右拖动 `head_yaw`，看鸭头跟着转动。
+3. 点击 **Center** 让滑块归中。再把 `mouth` 拖到 `0.40`，留给下一步核对。
 
-滑块的范围对应 URDF 关节限位。这里用来查看关节位置；平衡、重力和接触会在后面的 Isaac 仿真中测试。
+<div class="md-result-label">关节滑块 · 鸭嘴张开</div>
 
-<div class="md-result-label">官方界面参考 · Joint State Publisher</div>
-
-<figure class="md-doc-figure md-jsp-figure">
-  <div class="md-doc-image-stage md-jsp-stage"><img src="/images/joint-state-publisher-gui-official.png" alt="ROS 2 Joint State Publisher 官方滑块窗口截图" width="272" height="194" loading="lazy"></div>
-  <figcaption><strong>滑块窗口大致就是这个样子。</strong>这张是 ROS 官方包的界面参考，所以只写了 <code>joint_A</code>、<code>joint_B</code>、<code>joint_C</code>；MicroDuck 实际窗口会列出 14 个真实关节名。拖动后要回 RViz 看对应部位有没有一起动。<a href="https://github.com/ros/joint_state_publisher/tree/ros2/joint_state_publisher_gui">图片来源：ROS joint_state_publisher_gui ↗</a></figcaption>
+<figure class="md-doc-figure">
+  <div class="md-doc-image-stage"><img src="/media/production/rviz-slider.webp" alt="左侧 mouth 滑块为 0.401，右侧 RViz 中的鸭嘴张开" width="1570" height="1080" loading="lazy"></div>
+  <figcaption>滑块显示弧度。图中 <code>mouth</code> 为 0.401，下一步可以在终端里读到同一个值。</figcaption>
 </figure>
 
 <div class="md-step-kicker"><strong>终端 B · 新开终端</strong></div>
@@ -131,21 +122,13 @@ source install/setup.bash
 ros2 topic echo /joint_states --once
 ```
 
-把第一行的 `/path/to/microduck-ros2-isaac` 换成仓库真实路径。执行后会打印一条 YAML 消息并自动结束，
-结构类似：
+把第一行换成你电脑上的 `ros2_ws` 路径。命令会打印一条消息，然后退出。
 
-```yaml
-name: [left_hip_yaw, ..., right_ankle]
-position: [0.0, ..., 0.0]
-```
-
-输出里应有 `name` 和 `position`。`name` 列表包含 14 个关节；拖动滑块后再次按终端的
-<kbd>↑</kbd> 调出上一条命令并按 <kbd>Enter</kbd>，相关 `position`
-数值应该变化。
+在 `name` 里找到 `mouth`，再看 `position` 里相同位置的数值。本例中它排第 10，读数约为 `0.401`。点一下 **Center**，按 <kbd>↑</kbd> 再按 <kbd>Enter</kbd> 重跑最后一条命令，读数应回到 0 附近。
 
 <div class="md-checkpoint">
   <strong>关节状态正常</strong>
-  <p><code>/joint_states</code> 能返回 14 个关节，拖动滑块后，对应的关节位置数值会变化。</p>
+  <p><code>/joint_states</code> 能返回 15 个关节，拖动滑块后，对应的关节位置数值会变化。</p>
 </div>
 
 ## 可选：调整启动参数
@@ -154,7 +137,7 @@ position: [0.0, ..., 0.0]
 
 | 参数 | 什么时候用 |
 | --- | --- |
-| `use_gui:=true` | 打开关节滑块，手动检查 14 个关节 |
+| `use_gui:=true` | 打开关节滑块，手动检查 15 个关节 |
 | `rviz_fullscreen:=true` | 在 Jazzy 中全屏启动 RViz；Humble 的 RViz 不支持 |
 | `use_rviz:=false` | 只运行 description 和 TF，不打开 RViz |
 | `with_collision_meshes:=true` | 调试碰撞几何；普通浏览建议关闭 |

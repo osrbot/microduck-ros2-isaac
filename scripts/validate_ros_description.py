@@ -13,7 +13,7 @@ import xml.etree.ElementTree as ET
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_URDF = PROJECT_ROOT / "work/ros_validation/microduck.urdf"
 DEFAULT_PACKAGE_DIR = PROJECT_ROOT / "ros2_ws/src/microduck_description"
-DEFAULT_OUTPUT = PROJECT_ROOT / "artifacts/ros/urdf_inventory.json"
+DEFAULT_OUTPUT = PROJECT_ROOT / "work/production/urdf_inventory.json"
 
 POLICY_JOINTS = (
     "left_hip_yaw",
@@ -25,6 +25,7 @@ POLICY_JOINTS = (
     "head_pitch",
     "head_yaw",
     "head_roll",
+    "mouth",
     "right_hip_yaw",
     "right_hip_roll",
     "right_hip_pitch",
@@ -136,16 +137,16 @@ def main() -> int:
         efforts.add(effort)
 
     checks = {
-        "physical_link_count_15_plus_base_link": len(links) == 16,
-        "joint_count_14_revolute_plus_1_fixed": len(joints) == 15,
-        "revolute_joint_count_14": len(revolute_joints) == 14,
+        "physical_link_count_16_plus_base_link": len(links) == 17,
+        "joint_count_15_revolute_plus_1_fixed": len(joints) == 16,
+        "revolute_joint_count_15": len(revolute_joints) == 15,
         "joint_contract_matches": joint_names == POLICY_JOINTS,
         "root_is_massless_base_link": root_links == ["base_link"],
-        "total_mass_matches_mjcf": math.isclose(sum(masses), 0.737243, abs_tol=1e-6),
+        "total_mass_matches_mjcf": math.isclose(sum(masses), 0.820658, abs_tol=1e-6),
         "all_inertias_positive_definite": positive_inertias,
         "all_joint_limits_valid": limits_valid,
         "all_meshes_resolve": not missing_meshes,
-        "mouth_joint_absent": "mouth" not in joint_names,
+        "mouth_drives_jaw": root.find("joint[@name='mouth']/child[@link='jaw']") is not None,
     }
     report = {
         "urdf": relative_path(args.urdf),

@@ -241,6 +241,34 @@ MICRODUCK_PLAY_STEPS=1000 ./scripts/play_isaac_velocity.sh
 | 回放提示没有 `model_final.pt` | 训练尚未完整保存，或 `--checkpoint` 路径写错 |
 | 奖励上升但动作很抖 | 回放连续动作，检查 action-rate 与任务 reward，不要只继续加轮数 |
 
+## 换成带鸭嘴的模型 {#production}
+
+先完成[模型准备](../guide/production#setup)，在项目根目录生成 USD。行走和[连续前滚翻](../guide/production#roll)都用这个文件。
+
+```bash
+work/mujoco_env/bin/python scripts/export_production_usd.py
+work/mujoco_env/bin/python scripts/inspect_usd.py --production \
+  --usd work/production/microduck.usdc \
+  --output work/production/usd.json
+```
+
+确认 `all_checks_ok` 为 `true`。在安装了 Isaac Lab 的 Linux 电脑上，用 16 个环境训练 5 轮，再回放刚保存的模型。
+
+```bash
+MICRODUCK_TRAIN_ENVS=16 MICRODUCK_TRAIN_ITERATIONS=5 \
+  ./scripts/train_isaac_velocity.sh --profile production
+
+MICRODUCK_PLAY_OUTPUT="$PWD/work/production/play.json" \
+MICRODUCK_PLAY_SCREENSHOT="$PWD/work/production/play.png" \
+  ./scripts/play_isaac_velocity.sh --profile production --headless
+```
+
+回放会从 `work/isaac_training/logs/rsl_rl/microduck_velocity_production/` 读取最新的 `model_final.pt`。要录视频，先装好 FFmpeg，在回放命令末尾加上 `--video work/production/play.mp4`。
+
+打开 `work/production/play.json`，看 `initial_root_height_m` 和 `done_count`。这次鸭子从 0.125 米高的位置开始，200 步里重置了 4 次。5 轮足够检查训练、保存和回放，鸭子还没学会稳定行走。
+
+鸭嘴多了位置、速度和上一次动作三个观测值。最后再加一个目标角度，输入从 61 个数变成 65 个，输出从 14 个变成 15 个。训练时每隔 2 到 5 秒换一次角度，范围是 −5° 到 30°。先把跟踪奖励的权重设为 0.5，让行走仍是主要目标。
+
 ## 能直接上真机吗？
 
 当前模型用于仿真实验，执行器采用 implicit-PD 近似。部署到实体机器人前，还需要适配 BAM XL330 的电气、摩擦、饱和、

@@ -10,6 +10,8 @@ command, start with the lighter ROS 2 route, and move into Isaac Sim after that.
   <div role="listitem"><span>Next</span><strong>Check your computer</strong></div>
 </div>
 
+Want to try a move first? On a CPU, follow [Pick up a block with the beak](./production). You can skip the ROS 2 and Isaac Sim installation for this exercise.
+
 ## Check your computer first
 
 - **View the model and move its joints:** prepare Ubuntu 24.04 and ROS 2 Jazzy.
@@ -25,7 +27,7 @@ beta 2**. Check the [installation guide](./installation) before using a differen
   <div class="md-route-card md-route-orange">
     <span>ROUTE 1 · RECOMMENDED</span>
     <strong>Start with ROS 2</strong>
-    <p>See the whole duck in RViz, move all 14 joints, then try the ready-made motion examples. No Isaac Sim needed.</p>
+    <p>See the whole duck in RViz, move all 15 joints, then try the ready-made motion examples. No Isaac Sim needed.</p>
   </div>
   <div class="md-route-card md-route-aqua">
     <span>ROUTE 2 · AFTER ROS 2</span>

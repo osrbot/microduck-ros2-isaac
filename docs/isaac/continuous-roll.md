@@ -15,7 +15,7 @@ import RollShowcase from '../.vitepress/theme/RollShowcase.vue'
 
 # Train the duck to keep rolling
 
-Watch the result first. Then work through the steps that got us there.
+This example trains the 14-joint duck. For the model with a beak joint, see [Step 10, training and replay](../guide/production#roll).
 
 <RollShowcase />
 

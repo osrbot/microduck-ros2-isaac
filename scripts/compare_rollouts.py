@@ -32,13 +32,17 @@ def main() -> int:
     parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
     args = parser.parse_args()
 
-    mujoco = json.loads(args.mujoco.read_text(encoding="utf-8"))["summary"]
-    isaac = json.loads(args.isaac.read_text(encoding="utf-8"))["summary"]
+    left = json.loads(args.mujoco.read_text(encoding="utf-8"))
+    right = json.loads(args.isaac.read_text(encoding="utf-8"))
+    if right.get("policy_sha256") and left.get("policy_sha256") != right["policy_sha256"]:
+        raise ValueError("Use the same policy in both engines")
+    mujoco, isaac = left["summary"], right["summary"]
     mujoco_xyz = mujoco["final_root_xyz_m"]
     isaac_xyz = isaac["final_root_xyz_m"]
     x_difference = isaac_xyz[0] - mujoco_xyz[0]
-    x_relative_difference = x_difference / mujoco_xyz[0]
+    x_relative_difference = x_difference / mujoco_xyz[0] if abs(mujoco_xyz[0]) > 1e-9 else None
     checks = {
+        "positive_forward_displacement": mujoco_xyz[0] > 0.05 and isaac_xyz[0] > 0.05,
         "both_finite": bool(mujoco["finite"] and isaac["finite"]),
         "both_upright_at_end": bool(
             mujoco["upright_at_end"] and isaac["upright_at_end"]

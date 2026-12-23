@@ -5,6 +5,8 @@
 
 如果你正在做前面的 Isaac Lab 训练，继续按[第 10 章](../isaac/training)操作；本章需要另建 MuJoCo 训练环境。
 
+这两章共用 `reference/microduck_rl-training/` 和原来的 14 关节训练模型。要练带鸭嘴的动作，直接看[用鸭嘴叼起方块](./production)。
+
 <div class="md-tutorial-meta" role="list" aria-label="本页概览">
   <div role="listitem"><span>仿真平台</span><strong>MuJoCo</strong></div>
   <div role="listitem"><span>运行环境</span><strong>Linux + CUDA</strong></div>

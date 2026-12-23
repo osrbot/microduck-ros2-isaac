@@ -4,6 +4,8 @@ The previous chapter covered downloading, a short training run, and playback.
 Now use your saved `.pt` model for a tuning exercise: identify one action to improve, change one setting, train briefly, and check whether it helped.
 If you have not run training yet, complete [chapter 16](./velstand-v8) first.
 
+Chapters 16 and 17 share the original 14-joint training model in `reference/microduck_rl-training/`. For beak control, see [Pick up a block with the beak](./production).
+
 <div class="md-tutorial-meta" role="list" aria-label="Page overview">
   <div role="listitem"><span>Use</span><strong>The previous chapter's setup</strong></div>
   <div role="listitem"><span>Exercise</span><strong>Adjust the turning reward</strong></div>

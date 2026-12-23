@@ -13,7 +13,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-"""Publish the official MicroDuck 14-joint home pose for visualization."""
+"""Publish the official MicroDuck 15-joint home pose for visualization."""
 
 import rclpy
 from rclpy.node import Node
@@ -30,6 +30,7 @@ JOINT_NAMES = [
     'head_pitch',
     'head_yaw',
     'head_roll',
+    'mouth',
     'right_hip_yaw',
     'right_hip_roll',
     'right_hip_pitch',
@@ -47,6 +48,7 @@ HOME_POSE = [
     0.3491,
     0.0,
     0.0,
+    -0.0872664625997,
     0.0,
     0.0873,
     0.4579,

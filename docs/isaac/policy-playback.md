@@ -26,6 +26,8 @@ ready-made policies and add ONNX Runtime to this project.
 
 <div class="md-step-kicker"><strong>Terminal A · repository root</strong></div>
 
+Start with the bundled model. To see how the duck opens its beak on command, try the [beak exercise](#beak) after setup.
+
 ## 1. Get the runner ready {#_1-get-the-runner-ready}
 
 From the repository root:
@@ -81,6 +83,74 @@ the ground, joints continue moving, the camera follows, and no traceback appears
   <strong>The duck is walking!</strong>
   <p>Progress reaches 60 simulated seconds and the process exits cleanly with a report. Next, watch the travel direction and body pose to assess stability.</p>
 </div>
+
+## Open the beak while walking {#beak}
+
+Wait for playback to exit. [Generate the USD](./training#production) and return here once `all_checks_ok` is `true`. Use the pretrained walking policy and set a separate 20° target for the beak.
+
+```bash
+./scripts/run_isaac_policy.sh \
+  --usd work/production/microduck.usdc \
+  --policy reference/policies/walking/velstand.onnx \
+  --duration 15 --vx 0.3 --action-scale 0.9 --mouth-deg 20 \
+  --follow-camera --viz kit --print-state \
+  --output work/production/walk-open.json
+```
+
+Watch the lower beak as the duck walks. After 15 simulated seconds, open `walk-open.json` and look for `final_mouth_deg` and `upright_at_end` under `summary`. In our run the beak ended at 20.42° and the duck stayed upright, drifting to the left.
+
+## Walk straight for one minute {#straight}
+
+[Export the walking model](../guide/production#straight) and generate `microduck.usdc` as described above. From the project root, run the following command.
+
+```bash
+./scripts/run_isaac_policy.sh \
+  --usd work/production/microduck.usdc \
+  --policy work/production/straight/walk.onnx \
+  --straight --vx 0.3 --duration 60 \
+  --output work/production/straight-isaac.json
+```
+
+To watch the walk, append `--follow-camera --viz kit`. Our duck covered 15.63 m and stayed within 4.0 cm of the centerline. To turn, remove `--straight` before setting `--yaw-rate`.
+
+For the [native USD import](../reference/upstream-alignment#sim-comparison), set `--usd` to `assets/isaac/robot_groundcontact/robot_groundcontact.usda`, use `--vx 0.2` and choose a different report name. At 0.3 this model drifted by as much as 16.9 cm. At 0.2 it covered 13.47 m in one minute with a peak deviation of 9.4 cm.
+
+## Take two turns, stop and restart {#commands}
+
+First [try the course in MuJoCo](../guide/production#commands). Keep the walking model and the directly exported USD from the previous section. Run this command to follow the duck for 29 seconds of simulation time.
+
+```bash
+./scripts/run_isaac_policy.sh \
+  --usd work/production/microduck.usdc \
+  --policy work/production/straight/walk.onnx \
+  --maneuver course --follow-camera --viz kit --print-state \
+  --output work/production/course-isaac.json
+```
+
+Watch `time_s` in the terminal. The left turn begins at 9.5 seconds and the right turn at 16. At 22.5 seconds the duck comes to a stop. It waits two seconds and sets off again. Rendering can take longer than the simulated motion. For a headless check, remove `--follow-camera --viz kit --print-state`.
+
+Open `course-isaac.json` and look at `summary.motion.segments`. In our headless run, the duck turned 92.2° left and 89.5° right. With `--maneuver mirror --mouth-deg 20` and a new report filename, it walked with its beak open, turning 88.7° right and then 86.7° left.
+
+If the duck keeps turning after the right bend, check `yaw_request`. On our first run the request stayed at −1.4 and the duck turned just 63° in four seconds. Raising the steering limit to 2.15 in Isaac brought the turn to about 88° under the same conditions. The scripts set the limits separately. MuJoCo still uses 1.4. These results apply to the directly exported `microduck.usdc`.
+
+## Fall forward, get up and walk on {#recovery}
+
+First [try a forward fall in MuJoCo](../guide/production#recovery). Use the same USD and walking model as above. Watch the beak to see which way the duck faces as it gets up.
+
+```bash
+./scripts/run_isaac_policy.sh \
+  --usd work/production/microduck.usdc \
+  --policy work/production/straight/walk.onnx \
+  --recover front --push-seed 2026 --mouth-deg 0 \
+  --follow-camera --viz kit --print-state \
+  --output work/production/recovery-isaac.json
+```
+
+Watch the simulation clock in the terminal. The forward push starts at 1.76 seconds and ends at 1.88. In this replay the duck steadied itself 1.78 seconds after release and walked 54.5 cm in the last three seconds.
+
+Open `recovery-isaac.json` and find `summary.recovery`. Check `fallen` first, then `stood_up` and `resumed`. Replace `front` with `back`, `left` or `right` and choose a new report name to change the direction. Try `nudge` for a gentle push.
+
+**Why did the test fail even though the duck kept walking?** This Isaac script counts a fall when tilt reaches at least 60° for three consecutive samples and the base drops below 9 cm. Changing just the direction to `left` produced about 96° of tilt, but the base stayed at least 10.5 cm high. The report credits the walk and leaves the fall unconfirmed. MuJoCo also tracks foot and body contacts, so check the two simulators separately.
 
 ## Optional: run the standing policy
 
@@ -143,8 +213,7 @@ export MICRODUCK_VULKAN_ICD=/etc/vulkan/icd.d/nvidia_icd.json
 export MICRODUCK_ISAAC_ACTIVE_GPU=0
 ```
 
-The released policy reads 61 values and controls the 14 joints in the public
-simulation model. Physics runs at 200 Hz and policy inference at 50 Hz. These
+This walking policy reads 61 values and controls the 14 joints of the legs, neck and head. Physics runs at 200 Hz and policy inference at 50 Hz. These
 details matter when modifying the runner, but not for the first playback.
 :::
 

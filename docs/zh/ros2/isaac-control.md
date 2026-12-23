@@ -99,7 +99,7 @@ microduck_control_bridge
 rviz2
 ```
 
-RViz 会接收 Isaac 发来的 14 个关节位置和 `world → base_link` 位姿。因此 RViz 中的姿态会随 Isaac 中的动作更新。
+RViz 会跟着 Isaac 中的鸭子动。桥接程序向 `/joint_states` 发布 15 个关节的位置。仓库自带的 USD 只回传 14 个关节，桥接程序会把 `mouth` 补成闭合角度。
 
 <div class="md-result-label">真实运行截图 · 终端 B 的 bridge 接通后</div>
 
@@ -248,7 +248,7 @@ ros2 topic list
 ros2 topic echo --once /joint_states
 ```
 
-`name` 应该有 14 项，从 `left_hip_yaw` 到 `right_ankle`。再看当前策略：
+`name` 应该有 15 项，从 `left_hip_yaw` 到 `right_ankle`。再看当前策略：
 
 ```bash
 ros2 topic echo /microduck/policy_state
@@ -268,26 +268,27 @@ data: '{"policy":"standing","upright":true,"tilt_rad":0.0026}'
 
 ## 8. 运行无界面通信检查
 
-先按下一节的方法关闭手动启动的程序，再在仓库根目录运行自动检查：
+按第 9 步关闭手动启动的程序，再回到仓库根目录。使用自带的模型时，运行下面这条命令。
 
 ```bash
 ./scripts/validate_ros_isaac_e2e.sh
 ```
 
-脚本会自行启动并关闭无界面仿真。等它结束后，查看终端结论和生成的 JSON 报告。
+如果你已经[生成了带鸭嘴的模型](../isaac/training#production)，改用下面的命令，报告会另存到 `work/production/bridge/`。
 
-脚本会启动无界面的 Isaac 游乐场，从 ROS 2 发送 `kick_left`，再等 JointState、策略状态、upright
-和 TF 回来。通过时应满足：
+```bash
+MICRODUCK_E2E_USD="$PWD/work/production/microduck.usdc" \
+MICRODUCK_E2E_ARTIFACT_DIR="$PWD/work/production/bridge" \
+  ./scripts/validate_ros_isaac_e2e.sh
+```
 
-- 收到持续更新的 14 关节 JointState；
-- 收到 `world → base_link`；
-- 策略状态中出现 `kick_left`；
-- JSON 报告写入 `artifacts/isaac/`。
+脚本会启动 Isaac、发送左脚踢球指令，然后自动退出。打开 `ros_isaac_e2e.json`（自带模型的报告在 `artifacts/isaac/`），检查三项。
 
-::: details 这次实测的参考数字
-这次通信测试收到 317 帧 JointState 和 316 帧策略状态，并记录到
-`standing → kick_left → walking`。消息数量会随机器速度和运行时间变化，不必追求一模一样。
-:::
+- `joint_count` 为 `15`，`joint_messages` 大于 0。
+- `world_to_base_tf` 和 `upright_last` 都为 `true`。
+- `isaac_policy_switches` 依次记录了 `standing → kick_left → walking`。
+
+这一步检查 ROS 指令能否切换动作。要看球踢了多远，请看[踢球练习](../guide/production)。
 
 ## 9. 关闭程序
 
@@ -302,5 +303,5 @@ bridge 正常退出时会显示 `process has finished cleanly`，不应该留下
 
 <div class="md-page-complete">
   <strong>ROS 2 已经能指挥 Isaac 了。</strong>
-  <p>命令进了 Isaac，14 个关节也回到了 RViz。下一页开始跑一轮短小的 Isaac Lab 训练。</p>
+  <p>命令进了 Isaac，15 个关节也回到了 RViz。下一页开始跑一轮短小的 Isaac Lab 训练。</p>
 </div>

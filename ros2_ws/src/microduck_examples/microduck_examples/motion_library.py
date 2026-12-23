@@ -16,6 +16,7 @@ JOINT_NAMES = (
     "head_pitch",
     "head_yaw",
     "head_roll",
+    "mouth",
     "right_hip_yaw",
     "right_hip_roll",
     "right_hip_pitch",
@@ -33,6 +34,7 @@ HOME_POSE = (
     0.3491,
     0.0,
     0.0,
+    -0.0872664625997,
     0.0,
     0.0873,
     0.4579,
@@ -43,13 +45,14 @@ HOME_POSE = (
 JOINT_LIMITS = (
     (-0.436332312999, 0.523598775598),
     (-0.383972435439, 0.383972435439),
-    (-1.5707963268, 1.57079632679),
-    (-1.5707963268, 1.57079632679),
+    (-1.57079632679, 1.57079632679),
+    (-1.57079632679, 1.57079632679),
     (-1.57079632679, 1.57079632679),
     (-1.57079632679, 1.0471975512),
     (-1.57079632679, 1.57079632679),
     (-2.96705972839, 2.96705972839),
     (-0.436332312999, 0.436332312999),
+    (-0.0872664625997, 0.523598775598),
     (-0.523598775598, 0.436332312999),
     (-0.383972435439, 0.383972435439),
     (-1.57079632679, 1.57079632679),
@@ -70,7 +73,7 @@ POSES = {
     "look_left": _pose(head_yaw=0.90, head_roll=0.12),
     "look_right": _pose(head_yaw=-0.90, head_roll=-0.12),
     "nod_down": _pose(neck_pitch=0.18, head_pitch=-0.32),
-    "nod_up": _pose(neck_pitch=0.48, head_pitch=0.52),
+    "nod_up": _pose(neck_pitch=0.48, head_pitch=0.52, mouth=0.40),
     "step_left": _pose(
         left_hip_roll=-0.20,
         left_hip_pitch=-0.78,
@@ -206,7 +209,7 @@ def validate_motion_library() -> None:
         raise ValueError("Joint names, home pose, and limits must have equal length")
     for pose_name, pose in POSES.items():
         if len(pose) != len(JOINT_NAMES):
-            raise ValueError(f"Pose {pose_name!r} does not contain 14 joints")
+            raise ValueError(f"Pose {pose_name!r} does not contain {len(JOINT_NAMES)} joints")
         for joint_name, value, limits in zip(
             JOINT_NAMES, pose, JOINT_LIMITS, strict=True
         ):

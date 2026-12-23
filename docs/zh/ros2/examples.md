@@ -13,7 +13,7 @@
 <div class="md-tutorial-goals">
   <strong>建议按这个顺序玩</strong>
   <ul>
-    <li>先跑 RViz-only 例程，确认模型、14 关节和 TF；</li>
+    <li>先跑 RViz-only 例程，确认模型、15 关节和 TF；</li>
     <li>有 Isaac 环境再跑自动 showcase；</li>
     <li>最后用键盘遥控，并查看 ROS 话题中的状态数据。</li>
   </ul>
@@ -55,7 +55,7 @@ ros2 launch microduck_examples rviz_motion_demo.launch.py
 ```
 
 默认的 `showcase` 会让 MicroDuck 看左、看右、点头、交替抬腿，最后再鞠个躬。它会循环播放，适合
-第一次检查模型是不是完整、14 个关节是不是都接对了。
+第一次检查模型是不是完整、15 个关节是不是都接对了。
 
 <div class="md-result-label">真实运行截图 · RViz-only 例程</div>
 
@@ -123,7 +123,7 @@ reset → 摆头打招呼 → 前进 → 左转 → 左踢 → 右踢
       → 低头碰地 → 坐下 → 起身 → reset
 ```
 
-RViz 会同时显示 Isaac 返回的 14 个关节和 `world → base_link` 位姿。终端里还会打印当前步骤、策略
+RViz 会显示桥接后的 15 个关节和 `world → base_link` 位姿。终端里还会打印当前步骤、策略
 切换和 upright 状态，便于确认当前执行到哪一步。
 
 <div class="md-result-label">真实运行截图 · ROS → Isaac → RViz 接通后</div>

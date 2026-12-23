@@ -64,7 +64,7 @@ ros2 launch microduck_description view_microduck.launch.py \
 ros2 launch microduck_description view_microduck.launch.py use_gui:=true
 ```
 
-可以逐个移动滑块，也可以点击 **Randomize** 快速演示。当前公开仿真模型包含 14 个可动关节。
+可以逐个移动滑块，也可以点击 **Randomize** 快速演示。试着把 `mouth` 从 `-0.087` 拖到 `0.52` 弧度。下巴应该从闭合转到张开，两条腿的位置保持不变。
 
 <div class="md-checkpoint">
   <strong>关节操作正常</strong>
@@ -128,5 +128,5 @@ ros2 launch microduck_description view_microduck.launch.py \
 
 <div class="md-page-complete">
   <strong>视角和关节操作完成</strong>
-  <p>镜头能转、零件齐全、14 个关节也能读。下一页让它自己点头、踏步和鞠躬。</p>
+  <p>镜头能转、零件齐全、15 个关节也能读。下一页让它自己点头、踏步和鞠躬。</p>
 </div>

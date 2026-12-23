@@ -54,13 +54,7 @@ def fetch_file(url: str, destination: Path, expected: str) -> bool:
             temporary.unlink(missing_ok=True)
 
 
-def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--lock", type=Path, default=PROJECT_ROOT / "upstream.lock")
-    args = parser.parse_args()
-    with args.lock.open("rb") as stream:
-        lock = tomllib.load(stream)
-    config = lock["policies"]
+def fetch_set(config: dict) -> None:
     revision = config["revision"]
     if not re.fullmatch(r"[a-f0-9]{40}", revision):
         raise ValueError("Policy revision must be an immutable 40-character commit")
@@ -76,6 +70,16 @@ def main() -> int:
         )
         print(f"{'downloaded' if changed else 'verified'} {name} {expected}")
     print(f"policies={repo}@{revision} ({config['version']})")
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--lock", type=Path, default=PROJECT_ROOT / "upstream.lock")
+    args = parser.parse_args()
+    with args.lock.open("rb") as stream:
+        lock = tomllib.load(stream)
+    for name in ("policies", "mujoco_policies", "grasp"):
+        fetch_set(lock[name])
     legacy = lock["playground_sitstand"]
     if not re.fullmatch(r"[a-f0-9]{40}", legacy["revision"]):
         raise ValueError("Legacy policy revision must be an immutable 40-character commit")

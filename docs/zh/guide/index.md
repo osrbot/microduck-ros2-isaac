@@ -10,6 +10,8 @@ Isaac Sim。按你选择的路线安装所需软件即可。
   <div role="listitem"><span>下一步</span><strong>检查你的电脑</strong></div>
 </div>
 
+想先看鸭子动起来？试试[用鸭嘴叼起方块](./production)。普通电脑就能跑，不用先装 ROS 2 和 Isaac Sim。
+
 ## 先看电脑能跑哪条路线
 
 - **看模型、动关节：**准备 Ubuntu 24.04 和 ROS 2 Jazzy。
@@ -25,7 +27,7 @@ Isaac Sim。按你选择的路线安装所需软件即可。
   <div class="md-route-card md-route-orange">
     <span>路线 1 · 最推荐</span>
     <strong>先玩 ROS 2</strong>
-    <p>在 RViz 里看到完整模型，活动 14 个关节，再跑几个现成动作。不需要 Isaac Sim。</p>
+    <p>在 RViz 里看到完整模型，活动 15 个关节，再跑几个现成动作。不需要 Isaac Sim。</p>
   </div>
   <div class="md-route-card md-route-aqua">
     <span>路线 2 · ROS 2 之后</span>

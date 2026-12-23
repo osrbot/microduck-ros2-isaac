@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 from pathlib import Path
 import xml.etree.ElementTree as ET
 
@@ -24,7 +25,7 @@ DEFAULT_XACRO = (
     PROJECT_ROOT
     / "ros2_ws/src/microduck_description/urdf/microduck.urdf.xacro"
 )
-DEFAULT_OUTPUT = PROJECT_ROOT / "artifacts/ros/mjcf_urdf_pose_parity.json"
+DEFAULT_OUTPUT = PROJECT_ROOT / "work/production/mjcf_urdf_pose_parity.json"
 TRANSLATION_TOLERANCE_M = 1e-10
 ROTATION_MATRIX_TOLERANCE = 1e-9
 
@@ -158,6 +159,16 @@ def main() -> int:
                 joint.find("origin") if joint is not None else None,
                 f"{name} joint",
             )
+            source_joint = body.find("joint")
+            if source_joint is None or source_joint.get("name") != joint.get("name"):
+                raise ValueError(f"Wrong joint for {name}")
+            axis = numbers(source_joint.get("axis"), (0, 0, 1))
+            target_axis = numbers(joint.find("axis").get("xyz"), ())
+            bounds = numbers(source_joint.get("range"), ())
+            target_bounds = tuple(float(joint.find("limit").get(k)) for k in ("lower", "upper"))
+            if not all(math.isclose(a, b, abs_tol=1e-10, rel_tol=0)
+                       for a, b in zip(axis + bounds, target_axis + target_bounds, strict=True)):
+                raise ValueError(f"Axis or angle range differs for {name}")
             counts["body_joint_poses"] += 1
 
         for kind, source_class, count_key in (
@@ -173,9 +184,11 @@ def main() -> int:
                     f"{name} {kind} count differs: "
                     f"{len(source_geometries)} != {len(generated_geometries)}"
                 )
-            for index, (source_geom, generated_geom) in enumerate(
-                zip(source_geometries, generated_geometries, strict=True)
-            ):
+            by_name = {elem.get("name"): elem for elem in generated_geometries}
+            for index, source_geom in enumerate(source_geometries):
+                generated_geom = by_name.get(f"{name}_{kind}_{index}")
+                if generated_geom is None:
+                    raise ValueError(f"Missing {name} {kind} index {index}")
                 mesh_name = source_geom.get("mesh")
                 generated_mesh = generated_geom.find("geometry/mesh")
                 generated_filename = (
@@ -204,10 +217,12 @@ def main() -> int:
     check_body(source_world_body, is_root=True)
     poses_checked = sum(counts.values())
     checks = {
-        "physical_links_match": len(generated_links) == 16,
-        "body_joint_pose_count_14": counts["body_joint_poses"] == 14,
-        "inertial_pose_count_15": counts["inertial_poses"] == 15,
-        "visual_pose_count_70": counts["visual_poses"] == 70,
+        "physical_links_match": set(generated_links) == {"base_link"} | {
+            b.get("name") for b in source_world_body.iter("body")
+        },
+        "body_joint_pose_count_15": counts["body_joint_poses"] == 15,
+        "inertial_pose_count_16": counts["inertial_poses"] == 16,
+        "visual_pose_count_67": counts["visual_poses"] == 67,
         "collision_pose_count_10": counts["collision_poses"] == 10,
         "self_collision_geometry_deliberately_skipped": (
             skipped_self_collision_geometries == 1

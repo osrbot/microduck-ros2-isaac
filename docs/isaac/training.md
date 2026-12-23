@@ -238,6 +238,34 @@ These chapters use MuJoCo/mjlab, with a different environment and models from th
 | Replay finds no checkpoint | Complete training or pass the correct `--checkpoint` path |
 | Reward rises but motion shakes | Inspect replay and the reward design before adding iterations |
 
+## Train with the movable beak {#production}
+
+Complete [model setup](../guide/production#setup) and generate the USD from the project root. Walking and [continuous forward rolls](../guide/production#roll) use the same file.
+
+```bash
+work/mujoco_env/bin/python scripts/export_production_usd.py
+work/mujoco_env/bin/python scripts/inspect_usd.py --production \
+  --usd work/production/microduck.usdc \
+  --output work/production/usd.json
+```
+
+Check that `all_checks_ok` is `true`. On a Linux machine with Isaac Lab, run five iterations with 16 environments and replay the saved model.
+
+```bash
+MICRODUCK_TRAIN_ENVS=16 MICRODUCK_TRAIN_ITERATIONS=5 \
+  ./scripts/train_isaac_velocity.sh --profile production
+
+MICRODUCK_PLAY_OUTPUT="$PWD/work/production/play.json" \
+MICRODUCK_PLAY_SCREENSHOT="$PWD/work/production/play.png" \
+  ./scripts/play_isaac_velocity.sh --profile production --headless
+```
+
+Playback loads the latest `model_final.pt` from `work/isaac_training/logs/rsl_rl/microduck_velocity_production/`. To save a video, install FFmpeg and append `--video work/production/play.mp4` to the playback command.
+
+Open `work/production/play.json` and check `initial_root_height_m` and `done_count`. In our run the root started at 0.125 m and the environment reset four times in 200 steps. Five iterations let us check training, saving and playback. The duck still fell during the replay.
+
+The actor observes the beak angle, velocity and previous action. The target angle goes at the end. This brings the input from 61 to 65 values and the output from 14 to 15. The target changes every 2 to 5 seconds between −5° and 30°. The initial tracking weight is 0.5 to keep walking the main objective.
+
 ## Can this checkpoint go directly onto hardware?
 
 No. The task uses an implicit-PD approximation and does not reproduce all BAM XL330 electrical, friction, saturation,

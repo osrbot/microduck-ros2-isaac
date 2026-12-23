@@ -2,8 +2,7 @@
 
 下列环境于 2026-08-31（Asia/Shanghai）完成测试。使用其他软件或驱动版本时，请先运行对应章节的短测试。
 
-10 月更新后的源码已在 Python 3.12.14、MuJoCo 3.10.0 和 ONNX Runtime 1.24.4 下完成本地检查，
-Linux 上的 Isaac 和 ROS 测试尚未重跑。详细版本见[模型与源码版本](./upstream-alignment)。
+带鸭嘴的模型已在 Python 3.12.16、MuJoCo 3.10.0、ONNX Runtime 1.24.4 和 OpenUSD 25.05 下检查。详细步骤见[模型与源码版本](./upstream-alignment)。
 
 ## 主机与软件
 

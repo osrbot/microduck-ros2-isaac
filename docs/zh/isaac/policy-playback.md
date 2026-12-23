@@ -26,6 +26,8 @@
 
 <div class="md-step-kicker"><strong>终端 A · 仓库根目录</strong></div>
 
+先用仓库自带的模型试走一遍。想看鸭嘴跟着指令张开，可以直接跳到[带鸭嘴的回放](#beak)。
+
 ## 1. 准备策略运行环境 {#_1-准备策略运行环境}
 
 在仓库根目录运行：
@@ -77,6 +79,74 @@ Isaac Sim 会打开，把 MicroDuck 放到地面上，然后运行行走策略�
   <strong>行走回放通过</strong>
   <p>进度能走到 60 秒，关节持续更新，进程正常退出并写入报告。接着观察行进方向和身体姿态，判断动作是否稳定。</p>
 </div>
+
+## 边走边张嘴 {#beak}
+
+等上一次回放退出。按照[模型准备步骤](./training#production)生成 `microduck.usdc`，跑到 `all_checks_ok` 为 `true` 就可以回来。下面用现成的行走策略，单独把鸭嘴设为 20°。
+
+```bash
+./scripts/run_isaac_policy.sh \
+  --usd work/production/microduck.usdc \
+  --policy reference/policies/walking/velstand.onnx \
+  --duration 15 --vx 0.3 --action-scale 0.9 --mouth-deg 20 \
+  --follow-camera --viz kit --print-state \
+  --output work/production/walk-open.json
+```
+
+看鸭子走动时下嘴有没有保持张开。15 秒仿真结束后，打开 `walk-open.json`，在 `summary` 中找到 `final_mouth_deg` 和 `upright_at_end`。这次回放结束时鸭嘴张开 20.42°，鸭子仍站着，路线向左偏了。
+
+## 沿直线走一分钟 {#straight}
+
+先[导出行走模型](../guide/production#straight)，再按上面的步骤生成 `microduck.usdc`。回到项目根目录运行下面的命令。
+
+```bash
+./scripts/run_isaac_policy.sh \
+  --usd work/production/microduck.usdc \
+  --policy work/production/straight/walk.onnx \
+  --straight --vx 0.3 --duration 60 \
+  --output work/production/straight-isaac.json
+```
+
+想看动作，末尾加 `--follow-camera --viz kit`。这次走了 15.63 米，身体中心最远偏离中线 4.0 厘米。要转弯时，先去掉 `--straight`，再给 `--yaw-rate`。
+
+如果你用的是[原生导入的 USD](../reference/upstream-alignment#sim-comparison)，把 `--usd` 改成 `assets/isaac/robot_groundcontact/robot_groundcontact.usda`，把 `--vx` 改成 `0.2`，另取一个报告名。这个模型用 0.3 时曾偏出 16.9 厘米。用 0.2 连走一分钟，前进 13.47 米，最大偏移 9.4 厘米。
+
+## 连走两个直角弯，再停下起步 {#commands}
+
+先在 [MuJoCo 里试完起停和转弯](../guide/production#commands)。保留上面用到的行走模型和直接导出的 USD。运行这条命令，让镜头跟着鸭子走完 29 秒的路线。
+
+```bash
+./scripts/run_isaac_policy.sh \
+  --usd work/production/microduck.usdc \
+  --policy work/production/straight/walk.onnx \
+  --maneuver course --follow-camera --viz kit --print-state \
+  --output work/production/course-isaac.json
+```
+
+看终端里的 `time_s`。到 9.5 秒开始左转，16 秒开始右转。到 22.5 秒，观察它收住脚步，等两秒再走。窗口渲染可能比仿真时钟慢。只想检查结果，可以去掉 `--follow-camera --viz kit --print-state`。
+
+打开 `course-isaac.json`，看 `summary.motion.segments`。这次无界面回放左转 92.2°、右转 89.5°。改用 `--maneuver mirror --mouth-deg 20` 并换个报告名，鸭子张嘴先右转了 88.7°，再左转了 86.7°。
+
+如果右转后还在拐，先看 `yaw_request`。我们第一次试时，这个值一直卡在 −1.4，4 秒只转了 63°。把 Isaac 里的转向指令上限调到 2.15，同样条件下转了约 88°。脚本已分别设置两个仿真器的上限，MuJoCo 仍用 1.4。这里检查的是直接导出的 `microduck.usdc`。
+
+## 前倒、起身，接着往前走 {#recovery}
+
+先在 [MuJoCo 里试一次前倒](../guide/production#recovery)。这里沿用上面的 USD 和行走模型。运行后盯住鸭嘴，看看鸭子站起来后朝哪个方向走。
+
+```bash
+./scripts/run_isaac_policy.sh \
+  --usd work/production/microduck.usdc \
+  --policy work/production/straight/walk.onnx \
+  --recover front --push-seed 2026 --mouth-deg 0 \
+  --follow-camera --viz kit --print-state \
+  --output work/production/recovery-isaac.json
+```
+
+看终端里的仿真时间 `time_s`。到 1.76 秒，程序向前推鸭子，1.88 秒撤力。这次回放中，鸭子在撤力后 1.78 秒站稳，最后 3 秒向前走了 54.5 厘米。
+
+打开 `recovery-isaac.json`，在 `summary.recovery` 里先看 `fallen`，再看 `stood_up` 和 `resumed`。想换方向，把 `front` 改成 `back`、`left` 或 `right`，同时改掉报告名。也可以用 `nudge` 试一下轻推。
+
+**鸭子继续走了，为什么还显示没通过？** 这段 Isaac 脚本用身体姿态和高度判断倒地。倾角连续 3 次达到 60°，而且身体中心最低处低于 9 厘米，才计一次倒地。用上面的条件改成 `left` 时，鸭子倾斜约 96°，最低仍有 10.5 厘米。它接着往前走了，这次只记录为恢复行走。MuJoCo 还会读取脚和身体的触地情况，两边的结果分开看。
 
 ## 可选：运行站立策略
 
@@ -135,7 +205,7 @@ export MICRODUCK_VULKAN_ICD=/etc/vulkan/icd.d/nvidia_icd.json
 export MICRODUCK_ISAAC_ACTIVE_GPU=0
 ```
 
-公开策略读取 61 个数值，控制仿真模型里的 14 个关节。物理频率为 200 Hz，策略推理频率为
+这里的行走策略读取 61 个数值，控制头颈和两条腿的 14 个关节。物理频率为 200 Hz，策略推理频率为
 50 Hz。这些信息在修改运行器时有用，第一次回放时不用先理解。
 :::
 
